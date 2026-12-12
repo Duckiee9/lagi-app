@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import Ikon from "../components/Ikon.vue";
 import HonestCard from "../components/HonestCard.vue";
@@ -7,15 +7,17 @@ import KartuBarang from "../components/KartuBarang.vue";
 import JudulBagian from "../components/JudulBagian.vue";
 import TepiSobek from "../components/TepiSobek.vue";
 import VisualBarang from "../components/VisualBarang.vue";
-import { ambil } from "../lib/api.js";
-import { num } from "../lib/format.js";
-import { svgIlustrasi } from "../lib/ilustrasi.js";
+import { ambil, urlFoto } from "../lib/api.js";
+import { num, rp } from "../lib/format.js";
 import { useKategori } from "../composables/useKategori.js";
 
 const { data: kategori } = useKategori();
 
 const terbaru = ref([]);
 const gratis = ref([]);
+const heroJual = ref([]); // barang untuk hero: yang berfoto didahulukan
+const heroGratis = ref([]);
+const utamakanFoto = (daftar) => [...daftar.filter((b) => b.adaFoto), ...daftar.filter((b) => !b.adaFoto)].slice(0, 3);
 const platform = ref(null);
 const slide = ref(0);
 const tabAktif = ref("");
@@ -24,12 +26,16 @@ const memuatContoh = ref(false);
 
 onMounted(async () => {
   const [a, b, c] = await Promise.allSettled([
-    ambil("/barang", { jenis: "jual", limit: 4, urut: "baru" }),
-    ambil("/barang", { jenis: "gratis", limit: 3, urut: "baru" }),
+    ambil("/barang", { jenis: "jual", limit: 24, urut: "baru" }),
+    ambil("/barang", { jenis: "gratis", limit: 12, urut: "baru" }),
     ambil("/dashboard/platform"),
   ]);
-  terbaru.value = a.value || [];
-  gratis.value = b.value || [];
+  const jual = (a.value || []).filter((x) => x.status === "aktif");
+  const beri = (b.value || []).filter((x) => x.status === "aktif");
+  terbaru.value = jual.slice(0, 4);
+  gratis.value = beri.slice(0, 3);
+  heroJual.value = utamakanFoto(jual);
+  heroGratis.value = utamakanFoto(beri);
   platform.value = c.value || null;
   // Kartu contoh pertama: dari barang terbaru bila ada.
   const awal = terbaru.value[0] || gratis.value[0];
@@ -51,74 +57,21 @@ async function pilihTab(kode) {
 }
 const kartuContoh = computed(() => contoh.value[tabAktif.value] || null);
 
-const ilu = (b) => svgIlustrasi({ id: b.id, jenis: b.jenis, kategori: b.kategori, label: b.jenisNama }, true);
 
 // Tiga slide hero; slide ber-data hanya ditampilkan bila datanya ada.
 const slides = computed(() => {
   const daftar = [];
-  daftar.push({ judul: ["Barang Lama,", "Cerita Baru"], teks: "Temukan fashion, elektronik, dan barang rumah tangga preloved dengan kondisi yang ditulis apa adanya.", cta: { label: "Jelajahi Barang", to: "/jelajah", ikon: "tag" }, jenis: "produk", item: terbaru.value.slice(0, 3) });
+  daftar.push({ judul: ["Barang Lama,", "Cerita Baru"], teks: "Temukan fashion, elektronik, dan barang rumah tangga preloved dengan kondisi yang ditulis apa adanya.", cta: { label: "Jelajahi Barang", to: "/jelajah", ikon: "tag" }, jenis: "produk", item: heroJual.value });
   daftar.push({ judul: ["Kondisi Jelas,", "Tanpa Tebak"], teks: "Setiap barang punya Honest Condition Card: atribut kondisi, bagian yang bercacat, dan skor kesesuaian penjual.", cta: { label: "Lihat Contoh Kartu", to: terbaru.value[0] ? `/barang/${terbaru.value[0].id}` : "/jelajah", ikon: "shield" }, jenis: "kartu", item: kartuContoh.value ? [kartuContoh.value] : [] });
-  daftar.push({ judul: ["Beri Lagi,", "Berbagi Lagi"], teks: "Punya barang yang masih layak? Berikan gratis lewat Give It Forward dan pilih sendiri penerimanya.", cta: { label: "Lihat Barang Gratis", to: "/gratis", ikon: "gift" }, jenis: "produk", item: gratis.value.slice(0, 3) });
+  daftar.push({ judul: ["Beri Lagi,", "Berbagi Lagi"], teks: "Punya barang yang masih layak? Berikan gratis lewat Give It Forward dan pilih sendiri penerimanya.", cta: { label: "Lihat Barang Gratis", to: "/gratis", ikon: "gift" }, jenis: "produk", item: heroGratis.value });
   return daftar;
 });
 const s = computed(() => slides.value[slide.value]);
-const JEDA_SLIDE = 4000;
-const hero = ref(null);
-const sedangBerputar = ref(false);
-const siklusPutaran = ref(0);
-let timer;
-let preferensiGerak;
-
-function aturPutaran() {
-  clearTimeout(timer);
-  sedangBerputar.value = !document.hidden &&
-    !preferensiGerak?.matches &&
-    !hero.value?.querySelector(":focus-visible");
-
-  if (sedangBerputar.value) {
-    siklusPutaran.value++;
-    timer = setTimeout(() => geser(1), JEDA_SLIDE);
-  }
-}
-
-function aturPutaranSetelahFokus(event) {
-  if (!hero.value.contains(event.relatedTarget)) queueMicrotask(() => {
-    if (hero.value) aturPutaran();
-  });
-}
-
-function pilihSlide(indeks) {
-  slide.value = indeks;
-  aturPutaran();
-}
-
-function geser(arah) {
-  pilihSlide((slide.value + arah + slides.value.length) % slides.value.length);
-}
-
-onMounted(() => {
-  preferensiGerak = window.matchMedia("(prefers-reduced-motion: reduce)");
-  preferensiGerak.addEventListener("change", aturPutaran);
-  document.addEventListener("visibilitychange", aturPutaran);
-  aturPutaran();
-});
-
-onUnmounted(() => {
-  clearTimeout(timer);
-  preferensiGerak?.removeEventListener("change", aturPutaran);
-  document.removeEventListener("visibilitychange", aturPutaran);
-});
+const geser = (n) => (slide.value = (slide.value + n + slides.value.length) % slides.value.length);
 </script>
 
 <template>
-  <section
-    ref="hero"
-    class="hero2"
-    aria-roledescription="carousel"
-    aria-label="Sorotan LAGI."
-    @focusin="aturPutaran"
-    @focusout="aturPutaranSetelahFokus"
-  >
+  <section class="hero2" aria-roledescription="carousel" aria-label="Sorotan LAGI.">
     <svg class="hero-leaf" viewBox="0 0 120 120" aria-hidden="true">
       <path d="M60 8c30 14 44 40 30 72-8 18-22 28-30 32-8-4-22-14-30-32C16 48 30 22 60 8Z" fill="#b8651f" />
       <path d="M60 22v88M60 48l-18-12M60 66l22-14M60 84l-20-12" stroke="#7d3f0f" stroke-width="2" fill="none" opacity=".7" />
@@ -126,40 +79,30 @@ onUnmounted(() => {
     <button class="hero-arrow l" type="button" aria-label="Slide sebelumnya" @click="geser(-1)"><Ikon nama="back" /></button>
     <button class="hero-arrow r" type="button" aria-label="Slide berikutnya" @click="geser(1)"><Ikon nama="arrow" /></button>
     <div class="container">
-      <div class="hero-stage" :aria-live="sedangBerputar ? 'off' : 'polite'">
-        <div :key="`copy-${slide}`" class="hero-copy hero-slide-content">
+      <div class="hero-stage" aria-live="polite">
+        <div class="hero-copy">
           <h1>{{ s.judul[0] }}<br />{{ s.judul[1] }}</h1>
           <p>{{ s.teks }}</p>
           <RouterLink class="btn-lead" :to="s.cta.to"><span class="ic-c"><Ikon :nama="s.cta.ikon" /></span>{{ s.cta.label }}</RouterLink>
         </div>
-        <div :key="`art-${slide}`" class="hero-art2 hero-slide-content">
+        <div class="hero-art2">
           <div v-if="s.jenis === 'kartu' && s.item[0]" class="hero-tag2">
             <HonestCard :barang="s.item[0]" ringkas>
               <template #visual><VisualBarang :barang="s.item[0]" /></template>
             </HonestCard>
           </div>
           <template v-else>
-            <div v-for="(b, n) in s.item" :key="b.id" class="art-item" :class="`a${n + 1}`" v-html="ilu(b)"></div>
+            <!-- Gambar sama persis dengan kartu katalog: foto bila ada, gambar barang bila belum. -->
+            <RouterLink v-for="(b, n) in s.item" :key="b.id" class="art-item foto" :class="`a${n + 1}`" :to="`/barang/${b.id}`" :aria-label="`${b.nama}, buka halaman barang`">
+              <VisualBarang :barang="b" />
+              <span class="art-cap"><span>{{ b.nama }}</span><b>{{ b.jenisTransaksi === "gratis" ? "Gratis" : rp(b.hargaJual) }}</b></span>
+            </RouterLink>
           </template>
         </div>
-        <div class="hero-count" role="group" aria-label="Pilih slide">
+        <div class="hero-count" role="group" :aria-label="`Slide ${slide + 1} dari ${slides.length}`">
           <template v-for="(_, n) in slides" :key="n">
-            <button
-              type="button"
-              :class="{ on: n === slide }"
-              :aria-label="`Slide ${n + 1}`"
-              :aria-current="n === slide ? 'true' : undefined"
-              @click="pilihSlide(n)"
-            >0{{ n + 1 }}</button>
-            <i v-if="n < slides.length - 1" aria-hidden="true">/</i>
+            <span :class="{ on: n === slide }" :aria-current="n === slide ? 'true' : undefined">0{{ n + 1 }}</span><i v-if="n < slides.length - 1">/</i>
           </template>
-          <div class="hero-progress" aria-hidden="true">
-            <span
-              v-if="sedangBerputar"
-              :key="siklusPutaran"
-              :style="{ animationDuration: JEDA_SLIDE + 'ms' }"
-            ></span>
-          </div>
         </div>
       </div>
     </div>
@@ -235,8 +178,8 @@ onUnmounted(() => {
     <div class="impact-strip">
       <div><b>{{ num(platform.ringkas.barangBerpindah) }}</b><small>barang berpindah tangan</small></div>
       <div><b>{{ num(platform.ringkas.digratiskan) }}</b><small>diberikan gratis</small></div>
-      <div><b>{{ num(platform.dampak.beratKg, 1) }} kg</b><small>berat barang dipakai ulang (estimasi)</small></div>
-      <div><b>{{ num(platform.dampak.emisiKgCo2e / 1000, 1) }} ton</b><small>CO₂e (simulasi)</small></div>
+      <div><b>{{ num(platform.dampak.beratKg, 1) }} kg</b><small>limbah dihindari (estimasi)</small></div>
+      <div><b>{{ num(platform.dampak.emisiKgCo2e / 1000, 1) }} ton</b><small>CO₂e dihindari (estimasi)</small></div>
     </div>
     <p style="text-align: center; margin-top: 28px"><RouterLink class="btn-lead out" to="/dampak"><span class="ic-c"><Ikon nama="chart" /></span>Buka dashboard</RouterLink></p>
   </section>
