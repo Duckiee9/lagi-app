@@ -1,9 +1,9 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import Ikon from "./Ikon.vue";
 import { num, rp0 } from "../lib/format.js";
-import { adalahPenjual } from "../lib/session.js";
+import { adalahPenjual, sesi } from "../lib/session.js";
 import { useKategori } from "../composables/useKategori.js";
 
 // data: respons GET /dashboard atau /dashboard/platform.
@@ -15,17 +15,19 @@ const penjual = computed(() => !platform.value && adalahPenjual());
 const r = computed(() => props.data.ringkas);
 
 const kartu = computed(() => {
+  const d = props.data;
   if (platform.value) {
     return [
       { n: "Barang berpindah tangan", v: num(r.value.barangBerpindah), h: "Dijual ditambah digratiskan.", hi: true, ik: "loop" },
+      { n: "Total hemat pembeli", v: rp0(r.value.hemat), h: "Selisih harga baru dan harga bayar.", ik: "bag" },
       { n: "Diberikan gratis", v: num(r.value.digratiskan), h: "Lewat Give It Forward.", ik: "gift" },
-      { n: "Berat barang dipakai ulang", v: `${num(props.data.dampak.beratKg, 1)} kg`, h: "Estimasi berdasarkan jenis barang.", ik: "leaf" },
+      { n: "CO₂e dihindari", v: `${num(d.dampak.emisiKgCo2e / 1000, 1)} ton`, h: "Estimasi, bukan hasil ukur.", ik: "leaf" },
     ];
   }
   if (penjual.value) {
     const s = r.value.skorKesesuaian;
     return [
-      { n: "Barang terjual", v: num(r.value.dijual), h: "Penjualan yang sudah selesai.", hi: true, ik: "loop" },
+      { n: "Barang berpindah tangan", v: num(r.value.barangBerpindah), h: "Pesanan yang sudah selesai.", hi: true, ik: "loop" },
       { n: "Pendapatan diterima", v: rp0(r.value.uang), h: "Dari pesanan selesai.", ik: "bag" },
       { n: "Diberikan gratis", v: num(r.value.digratiskan), h: "Barang Give It Forward.", ik: "gift" },
       { n: "Skor kesesuaian kartu", v: s ? `${s.persen}%` : "–", h: s ? `Dari ${s.jumlah} konfirmasi pembeli.` : "Belum ada konfirmasi pembeli.", ik: "shield" },
@@ -39,12 +41,19 @@ const kartu = computed(() => {
   ];
 });
 
-// Rincian dijual dan digratiskan hanya ditampilkan untuk penjual.
+// Diagram batang bertumpuk (ringkas): dijual + digratiskan per bulan.
+// Batang hanya membulat di sisi atas; batang bawah membulat bila tidak ada tumpukan di atasnya.
+function batangBulat(x, y, w, h, r, bulatAtas) {
+  if (h <= 0) return "";
+  const rr = bulatAtas ? Math.min(r, h / 2, w / 2) : 0;
+  return `M${x} ${y + h}V${y + rr}${rr ? `Q${x} ${y} ${x + rr} ${y}H${x + w - rr}Q${x + w} ${y} ${x + w} ${y + rr}` : `H${x + w}`}V${y + h}Z`;
+}
+
 const grafik = computed(() => {
-  const data = props.data.perBulan.map((b) => ({ ...b, total: b.total ?? b.dijual + b.digratiskan }));
-  const W = 560, H = 250, ml = 40, mr = 12, mt = 14, mb = 32;
+  const data = props.data.perBulan;
+  const W = 520, H = 190, ml = 28, mr = 8, mt = 22, mb = 26;
   const iw = W - ml - mr, ih = H - mt - mb;
-  const maks = Math.max(1, ...data.map((d) => d.total));
+  const maks = Math.max(1, ...data.map((d) => d.dijual + d.digratiskan));
   let langkah = Math.pow(10, Math.floor(Math.log10(maks)));
   if (maks / langkah < 2) langkah /= 5;
   else if (maks / langkah < 5) langkah /= 2;
@@ -53,76 +62,122 @@ const grafik = computed(() => {
   const y = (v) => mt + ih - (v / atas) * ih;
   const garis = [];
   for (let v = 0; v <= atas; v += langkah) garis.push({ v, y: y(v) });
-  const bw = Math.min(44, (iw / data.length) * 0.55);
+  const bw = Math.min(30, (iw / data.length) * 0.5);
   const batang = data.map((d, i) => {
     const cx = ml + (iw / data.length) * (i + 0.5);
-    const total = d.total;
-    const h2 = penjual.value ? (d.digratiskan / atas) * ih : 0;
-    const h1 = (total / atas) * ih - h2;
-    return { ...d, cx, x: cx - bw / 2, bw, y1: y(0) - h1, h1, y2: y(0) - h1 - h2, h2, total, yTotal: y(total) - 5 };
+    const x = cx - bw / 2;
+    const h1 = (d.dijual / atas) * ih;
+    const h2 = (d.digratiskan / atas) * ih;
+    const total = d.dijual + d.digratiskan;
+    return {
+      label: d.label, cx, x, bw, h1, h2, total,
+      d1: batangBulat(x, y(0) - h1, bw, h1, 6, h2 <= 0),
+      d2: batangBulat(x, y(0) - h1 - h2, bw, h2, 6, true),
+      yTotal: y(total) - 6,
+      kini: i === data.length - 1,
+      judul: `${d.label}: ${d.dijual} dijual, ${d.digratiskan} digratiskan`,
+      kolomY: mt, kolomH: ih + mb - 4, kolomX: cx - iw / data.length / 2, kolomW: iw / data.length,
+    };
   });
-  return { W, H, ml, mr, garis, batang, dasar: y(0) };
+  return { W, H, ml, mr, garis, batang };
 });
 
-const bulanAktif = ref(null);
-const rincianBulan = computed(() => grafik.value.batang.find((b) => b.bulan === bulanAktif.value));
-const totalEnamBulan = computed(() => grafik.value.batang.reduce((a, b) => a + b.total, 0));
-const maksKategori = computed(() => Math.max(1, ...props.data.perKategori.map((k) => k.jumlah)));
+// Diagram lingkaran per kategori (donat), potongan dihitung dari keliling lingkaran.
+const WARNA_KATEGORI = ["#bd565e", "#aaa57c", "#4b6b57", "#d9a441"];
+const R_DONAT = 56;
+const donat = computed(() => {
+  const daftar = props.data.perKategori.filter((k) => k.jumlah > 0);
+  const total = daftar.reduce((a, k) => a + k.jumlah, 0);
+  const C = 2 * Math.PI * R_DONAT;
+  const celah = daftar.length > 1 ? 3 : 0;
+  let mulai = 0;
+  const segmen = daftar.map((k, i) => {
+    const panjang = (k.jumlah / total) * C;
+    const tampil = Math.max(panjang - celah, 0.5);
+    const hasil = {
+      kode: k.kategori, jumlah: k.jumlah, persen: Math.round((k.jumlah / total) * 100),
+      warna: WARNA_KATEGORI[i % WARNA_KATEGORI.length],
+      dash: `${tampil} ${C - tampil}`, offset: -mulai,
+    };
+    mulai += panjang;
+    return hasil;
+  });
+  return { total, segmen, r: R_DONAT };
+});
+
+const totalEnamBulan = computed(() => props.data.perBulan.reduce((a, b) => a + b.dijual + b.digratiskan, 0));
 const labelKategori = (kode) => kat.value?.kategori.find((k) => k.kode === kode)?.label || kode;
 const st = computed(() => props.data.status);
 </script>
 
 <template>
-  <dl class="metrics" :class="{ 'impact-public-metrics': platform }">
+  <dl class="metrics">
     <div v-for="m in kartu" :key="m.n" class="metric" :class="{ hi: m.hi }">
       <dt><span class="tile"><Ikon :nama="m.ik" /></span>{{ m.n }}</dt>
       <dd><strong>{{ m.v }}</strong><p>{{ m.h }}</p></dd>
     </div>
   </dl>
 
-  <div class="dash-grid" :class="{ 'impact-single': !penjual }">
+  <div class="dash-grid charts">
     <section class="panel" style="align-content: start">
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px">
-        <h2 style="font-size: 1.2rem">Barang berpindah tangan per bulan</h2>
-        <div v-if="penjual" class="legend"><span><i style="background: var(--brand)"></i>Dijual</span><span><i style="background: var(--tag)"></i>Digratiskan</span></div>
+      <div class="panel-head">
+        <div>
+          <h2>Barang berpindah tangan</h2>
+          <p class="note-small">Enam bulan terakhir · {{ totalEnamBulan }} barang</p>
+        </div>
+        <div class="legend"><span><i style="background: var(--brand)"></i>Dijual</span><span><i style="background: var(--sage)"></i>Digratiskan</span></div>
       </div>
-      <div class="chart-wrap impact-chart">
-        <svg :viewBox="`0 0 ${grafik.W} ${grafik.H}`" role="group" aria-label="Diagram batang jumlah barang berpindah tangan per bulan">
-          <g class="chart">
-            <template v-for="g in grafik.garis" :key="g.v">
-              <line class="grid" :x1="grafik.ml" :x2="grafik.W - grafik.mr" :y1="g.y" :y2="g.y" />
-              <text :x="grafik.ml - 8" :y="g.y + 4" text-anchor="end">{{ g.v }}</text>
-            </template>
-            <g
-              v-for="(b, i) in grafik.batang"
-              :key="b.bulan"
-              class="impact-month"
-              tabindex="0"
-              :aria-label="penjual ? `${b.label}, ${b.dijual} dijual, ${b.digratiskan} digratiskan, total ${b.total}` : `${b.label}, ${b.total} barang`"
-              @mouseenter="bulanAktif = b.bulan"
-              @mouseleave="bulanAktif = null"
-              @focus="bulanAktif = b.bulan"
-              @blur="bulanAktif = null"
-              @click="bulanAktif = b.bulan"
-            >
-              <rect class="impact-highlight" :x="b.x - 7" :y="8" :width="b.bw + 14" :height="grafik.dasar - 8" rx="7" />
-              <g class="impact-stack" :style="{ transformOrigin: `${b.cx}px ${grafik.dasar}px`, animationDelay: `${i * 55}ms` }">
-                <rect class="b1" :x="b.x" :y="b.y1" :width="b.bw" :height="b.h1" rx="4" />
-                <rect v-if="b.h2 > 0" class="b2" :x="b.x" :y="b.y2" :width="b.bw" :height="b.h2" rx="4" />
-              </g>
-              <text :x="b.cx" :y="grafik.H - 10" text-anchor="middle">{{ b.label }}</text>
-              <text v-if="b.total" :x="b.cx" :y="b.yTotal" text-anchor="middle" class="impact-total">{{ b.total }}</text>
-            </g>
+      <div class="chart-wrap">
+        <svg class="chart-kecil" :viewBox="`0 0 ${grafik.W} ${grafik.H}`" role="img" aria-label="Diagram batang jumlah barang dijual dan digratiskan per bulan">
+          <defs>
+            <linearGradient id="gr-jual" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cf6f77" /><stop offset="1" stop-color="#bd565e" /></linearGradient>
+            <linearGradient id="gr-gratis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3be96" /><stop offset="1" stop-color="#a8a377" /></linearGradient>
+          </defs>
+          <template v-for="g in grafik.garis" :key="g.v">
+            <line class="gl" :x1="grafik.ml" :x2="grafik.W - grafik.mr" :y1="g.y" :y2="g.y" />
+            <text :x="grafik.ml - 8" :y="g.y + 3.5" text-anchor="end">{{ g.v }}</text>
+          </template>
+          <g v-for="b in grafik.batang" :key="b.label + b.cx" class="bar">
+            <title>{{ b.judul }}</title>
+            <rect class="hit" :x="b.kolomX" :y="b.kolomY" :width="b.kolomW" :height="b.kolomH" />
+            <path v-if="b.h1 > 0" class="b1" :d="b.d1" />
+            <path v-if="b.h2 > 0" class="b2" :d="b.d2" />
+            <text v-if="b.total" class="tot" :x="b.cx" :y="b.yTotal" text-anchor="middle">{{ b.total }}</text>
+            <text class="bln" :class="{ kini: b.kini }" :x="b.cx" :y="grafik.H - 8" text-anchor="middle">{{ b.label }}</text>
           </g>
         </svg>
       </div>
-      <p class="impact-detail">
-        <template v-if="rincianBulan"><strong>{{ rincianBulan.label }}</strong> <template v-if="penjual">· {{ rincianBulan.dijual }} dijual · {{ rincianBulan.digratiskan }} digratiskan</template><template v-else>· {{ rincianBulan.total }} barang</template></template>
-        <template v-else>Enam bulan terakhir · <strong>{{ totalEnamBulan }} barang</strong></template>
-      </p>
     </section>
 
-    <section v-if="penjual" class="panel" style="align-content: start">
+    <section class="panel donut-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Per kategori</h2>
+          <p class="note-small">Pesanan selesai menurut kategori</p>
+        </div>
+      </div>
+      <p v-if="!donat.segmen.length" class="note-small">Belum ada pesanan selesai.</p>
+      <div v-else class="donut-box">
+        <svg class="donut" viewBox="0 0 160 160" role="img" :aria-label="`Diagram lingkaran ${donat.total} pesanan selesai menurut kategori`">
+          <circle class="trk" cx="80" cy="80" :r="donat.r" />
+          <circle
+            v-for="sg in donat.segmen" :key="sg.kode" class="seg" cx="80" cy="80" :r="donat.r"
+            :stroke="sg.warna" :stroke-dasharray="sg.dash" :stroke-dashoffset="sg.offset" transform="rotate(-90 80 80)"
+          ><title>{{ labelKategori(sg.kode) }}: {{ sg.jumlah }} pesanan ({{ sg.persen }}%)</title></circle>
+          <text class="donut-total" x="80" y="82">{{ donat.total }}</text>
+          <text class="donut-sub" x="80" y="98">pesanan</text>
+        </svg>
+        <ul class="donut-legend">
+          <li v-for="sg in donat.segmen" :key="sg.kode">
+            <i :style="{ background: sg.warna }"></i><span>{{ labelKategori(sg.kode) }}</span><b>{{ sg.jumlah }}</b><small>{{ sg.persen }}%</small>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="dash-grid sama">
+    <section class="panel" style="align-content: start">
       <h2 style="font-size: 1.2rem">Status pesanan</h2>
       <dl class="stat-list" style="margin: 0">
         <div><dt>Menunggu konfirmasi</dt><dd>{{ st.menunggu }}</dd></div>
@@ -131,30 +186,15 @@ const st = computed(() => props.data.status);
         <div><dt>Selesai</dt><dd>{{ st.selesai }}</dd></div>
         <div><dt>Dibatalkan atau ditolak</dt><dd>{{ st.batal }}</dd></div>
       </dl>
-      <RouterLink class="btn btn-2 btn-sm" to="/pesanan">Buka pesanan<Ikon nama="arrow" /></RouterLink>
-    </section>
-  </div>
-
-  <div class="dash-grid">
-    <section class="panel" style="align-content: start">
-      <h2 style="font-size: 1.2rem">Per kategori</h2>
-      <p v-if="!data.perKategori.length" class="note-small">Belum ada pesanan selesai.</p>
-      <div v-else class="bars">
-        <div v-for="k in data.perKategori" :key="k.kategori" class="bar-row">
-          <span>{{ labelKategori(k.kategori) }}</span>
-          <div class="tr"><div class="fl impact-category" :style="{ width: `${(k.jumlah / maksKategori) * 100}%` }"></div></div>
-          <b>{{ k.jumlah }}</b>
-        </div>
-      </div>
-      <p class="note-small">Jumlah pesanan selesai menurut kategori.</p>
+      <RouterLink v-if="sesi.pengguna && !platform" class="btn btn-2 btn-sm" to="/pesanan">Buka pesanan<Ikon nama="arrow" /></RouterLink>
     </section>
 
     <section class="panel" style="align-content: start">
       <h2 style="font-size: 1.2rem">Dampak lingkungan (estimasi)</h2>
       <dl class="stat-list" style="margin: 0">
-        <div><dt>Estimasi berat barang dipakai ulang</dt><dd>{{ num(data.dampak.beratKg, 1) }} kg</dd></div>
-        <div><dt>Simulasi CO₂e</dt><dd>{{ num(data.dampak.emisiKgCo2e, 1) }} kg</dd></div>
-        <div v-if="!platform"><dt>Nilai barang diselamatkan</dt><dd>{{ rp0(data.dampak.nilaiDiselamatkan) }}</dd></div>
+        <div><dt>Limbah dihindari</dt><dd>{{ num(data.dampak.beratKg, 1) }} kg</dd></div>
+        <div><dt>Emisi CO₂e dihindari</dt><dd>{{ num(data.dampak.emisiKgCo2e, 1) }} kg</dd></div>
+        <div><dt>Nilai barang diselamatkan</dt><dd>{{ rp0(data.dampak.nilaiDiselamatkan) }}</dd></div>
       </dl>
       <p class="note-small">Cakupan: {{ platform ? "seluruh LAGI." : penjual ? "toko Anda" : "akun Anda" }}.</p>
     </section>
@@ -162,21 +202,11 @@ const st = computed(() => props.data.status);
 
   <section class="panel" style="margin-top: 16px">
     <h2 style="font-size: 1.2rem">Cara perhitungan dan asumsi</h2>
-    <ul class="impact-method">
-      <li><strong>Berat barang dipakai ulang (kg)</strong> dihitung dengan menjumlahkan berat asumsi per jenis barang untuk setiap pesanan selesai. Berat di tabel adalah perkiraan per barang, tanpa penimbangan. Barang yang berpindah tangan hanya menjadi indikator potensi penundaan timbulan sampah, karena nasib barang tanpa transaksi tidak diketahui.</li>
-      <li><strong>Simulasi CO₂e (kg)</strong> dihitung dengan menjumlahkan faktor contoh per jenis barang untuk setiap pesanan selesai. Model ini belum membandingkan skenario dasar dengan skenario pemanfaatan kembali, termasuk penggantian pembelian baru, pengiriman, perbaikan, dan akhir masa pakai. Angkanya berstatus simulasi internal.</li>
-      <li v-if="!platform"><strong>Penghematan pembeli</strong> adalah jumlah selisih harga acuan barang baru dan harga yang dibayar. <strong>Nilai barang diselamatkan</strong> adalah jumlah harga acuan barang baru pada pesanan selesai, termasuk barang gratis.</li>
-    </ul>
-    <h3 class="impact-subtitle">Rujukan resmi</h3>
-    <ul class="impact-method">
-      <li><a href="https://peraturan.bpk.go.id/Details/39067/uu-no-18-tahun-2008">UU No. 18 Tahun 2008 tentang Pengelolaan Sampah, Pasal 20</a> memasukkan pemanfaatan kembali sebagai bagian dari pengurangan sampah.</li>
-      <li><a href="https://www.epa.gov/waste-reduction-model/basic-information-about-waste-reduction-model">U.S. EPA Waste Reduction Model (WARM)</a> menjelaskan estimasi emisi dengan membandingkan skenario dasar dan alternatif pengelolaan material.</li>
-    </ul>
-    <h3 class="impact-subtitle">Asumsi internal LAGI per barang</h3>
-    <p class="note-small">Angka berikut adalah data contoh LAGI. Rujukan resmi di atas menjelaskan konsep dan metode pembanding.</p>
+    <p>Setiap pesanan yang selesai dihitung sekali. Limbah dan CO₂e diambil dari faktor per jenis barang di bawah. Penghematan pembeli adalah harga barang baru dikurangi harga yang dibayar. Barang gratis dihitung sebagai nilai yang diselamatkan.</p>
+    <div class="notice"><Ikon nama="alert" /><span>Faktor ini contoh, belum bersumber dari studi daur hidup (LCA). Ganti dengan sumber resmi sebelum angka dipublikasikan.</span></div>
     <div v-if="kat" class="tbl-wrap">
       <table>
-        <thead><tr><th>Kategori</th><th>Jenis</th><th>Berat asumsi (kg)</th><th>Faktor contoh CO₂e (kg)</th></tr></thead>
+        <thead><tr><th>Kategori</th><th>Jenis</th><th>Limbah (kg)</th><th>CO₂e (kg)</th></tr></thead>
         <tbody>
           <template v-for="k in kat.kategori" :key="k.kode">
             <tr v-for="j in k.jenis" :key="j.kode"><td>{{ k.label }}</td><td>{{ j.nama }}</td><td>{{ num(j.beratKg, 2) }}</td><td>{{ num(j.emisiKgCo2e, 1) }}</td></tr>
@@ -186,32 +216,3 @@ const st = computed(() => props.data.status);
     </div>
   </section>
 </template>
-
-
-<style scoped>
-.impact-single { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 901px) {
-  .impact-public-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-.impact-chart { background: #faf8f4; border: 1px solid var(--line); border-radius: 14px; padding: 8px 6px 0; }
-.impact-highlight { fill: transparent; transition: fill 160ms ease; }
-.impact-month:hover .impact-highlight, .impact-month:focus-visible .impact-highlight { fill: #efe5dc; }
-.chart .impact-total { fill: var(--ink); font-weight: 700; }
-.impact-detail { padding: 8px 12px; background: var(--surface-2); border-radius: 8px; font-size: .85rem; }
-.impact-method { display: grid; gap: 8px; margin: 0; padding-inline-start: 22px; }
-.impact-method a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
-.impact-subtitle { margin-top: 8px; font-size: 1rem; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .impact-stack { animation: impact-grow 680ms cubic-bezier(.2, .75, .3, 1) both; }
-  .impact-category { animation: impact-category-grow 750ms ease-out both; transform-origin: left; }
-}
-@keyframes impact-grow {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
-}
-@keyframes impact-category-grow {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-</style>

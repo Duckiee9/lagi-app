@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import Ikon from "../components/Ikon.vue";
 import HonestCard from "../components/HonestCard.vue";
@@ -7,7 +7,7 @@ import KartuBarang from "../components/KartuBarang.vue";
 import JudulBagian from "../components/JudulBagian.vue";
 import TepiSobek from "../components/TepiSobek.vue";
 import VisualBarang from "../components/VisualBarang.vue";
-import { ambil, urlFoto } from "../lib/api.js";
+import { ambil } from "../lib/api.js";
 import { num, rp } from "../lib/format.js";
 import { useKategori } from "../composables/useKategori.js";
 
@@ -67,11 +67,63 @@ const slides = computed(() => {
   return daftar;
 });
 const s = computed(() => slides.value[slide.value]);
-const geser = (n) => (slide.value = (slide.value + n + slides.value.length) % slides.value.length);
+const JEDA_SLIDE = 4000;
+const hero = ref(null);
+const sedangBerputar = ref(false);
+const siklusPutaran = ref(0);
+let timer;
+let preferensiGerak;
+
+function aturPutaran() {
+  clearTimeout(timer);
+  sedangBerputar.value = !document.hidden &&
+    !preferensiGerak?.matches &&
+    !hero.value?.querySelector(":focus-visible");
+
+  if (sedangBerputar.value) {
+    siklusPutaran.value++;
+    timer = setTimeout(() => geser(1), JEDA_SLIDE);
+  }
+}
+
+function aturPutaranSetelahFokus(event) {
+  if (!hero.value.contains(event.relatedTarget)) queueMicrotask(() => {
+    if (hero.value) aturPutaran();
+  });
+}
+
+function pilihSlide(indeks) {
+  slide.value = indeks;
+  aturPutaran();
+}
+
+function geser(arah) {
+  pilihSlide((slide.value + arah + slides.value.length) % slides.value.length);
+}
+
+onMounted(() => {
+  preferensiGerak = window.matchMedia("(prefers-reduced-motion: reduce)");
+  preferensiGerak.addEventListener("change", aturPutaran);
+  document.addEventListener("visibilitychange", aturPutaran);
+  aturPutaran();
+});
+
+onUnmounted(() => {
+  clearTimeout(timer);
+  preferensiGerak?.removeEventListener("change", aturPutaran);
+  document.removeEventListener("visibilitychange", aturPutaran);
+});
 </script>
 
 <template>
-  <section class="hero2" aria-roledescription="carousel" aria-label="Sorotan LAGI.">
+  <section
+    ref="hero"
+    class="hero2"
+    aria-roledescription="carousel"
+    aria-label="Sorotan LAGI."
+    @focusin="aturPutaran"
+    @focusout="aturPutaranSetelahFokus"
+  >
     <svg class="hero-leaf" viewBox="0 0 120 120" aria-hidden="true">
       <path d="M60 8c30 14 44 40 30 72-8 18-22 28-30 32-8-4-22-14-30-32C16 48 30 22 60 8Z" fill="#b8651f" />
       <path d="M60 22v88M60 48l-18-12M60 66l22-14M60 84l-20-12" stroke="#7d3f0f" stroke-width="2" fill="none" opacity=".7" />
@@ -79,13 +131,13 @@ const geser = (n) => (slide.value = (slide.value + n + slides.value.length) % sl
     <button class="hero-arrow l" type="button" aria-label="Slide sebelumnya" @click="geser(-1)"><Ikon nama="back" /></button>
     <button class="hero-arrow r" type="button" aria-label="Slide berikutnya" @click="geser(1)"><Ikon nama="arrow" /></button>
     <div class="container">
-      <div class="hero-stage" aria-live="polite">
-        <div class="hero-copy">
+      <div class="hero-stage" :aria-live="sedangBerputar ? 'off' : 'polite'">
+        <div :key="`copy-${slide}`" class="hero-copy hero-slide-content">
           <h1>{{ s.judul[0] }}<br />{{ s.judul[1] }}</h1>
           <p>{{ s.teks }}</p>
           <RouterLink class="btn-lead" :to="s.cta.to"><span class="ic-c"><Ikon :nama="s.cta.ikon" /></span>{{ s.cta.label }}</RouterLink>
         </div>
-        <div class="hero-art2">
+        <div :key="`art-${slide}`" class="hero-art2 hero-slide-content">
           <div v-if="s.jenis === 'kartu' && s.item[0]" class="hero-tag2">
             <HonestCard :barang="s.item[0]" ringkas>
               <template #visual><VisualBarang :barang="s.item[0]" /></template>
@@ -99,10 +151,24 @@ const geser = (n) => (slide.value = (slide.value + n + slides.value.length) % sl
             </RouterLink>
           </template>
         </div>
-        <div class="hero-count" role="group" :aria-label="`Slide ${slide + 1} dari ${slides.length}`">
+        <div class="hero-count" role="group" aria-label="Pilih slide">
           <template v-for="(_, n) in slides" :key="n">
-            <span :class="{ on: n === slide }" :aria-current="n === slide ? 'true' : undefined">0{{ n + 1 }}</span><i v-if="n < slides.length - 1">/</i>
+            <button
+              type="button"
+              :class="{ on: n === slide }"
+              :aria-label="`Slide ${n + 1}`"
+              :aria-current="n === slide ? 'true' : undefined"
+              @click="pilihSlide(n)"
+            >0{{ n + 1 }}</button>
+            <i v-if="n < slides.length - 1" aria-hidden="true">/</i>
           </template>
+          <div class="hero-progress" aria-hidden="true">
+            <span
+              v-if="sedangBerputar"
+              :key="siklusPutaran"
+              :style="{ animationDuration: JEDA_SLIDE + 'ms' }"
+            ></span>
+          </div>
         </div>
       </div>
     </div>
