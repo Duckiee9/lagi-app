@@ -25,8 +25,6 @@ onMounted(() => {
 });
 onBeforeUnmount(() => lenis?.destroy());
 
-// Halaman masuk dan daftar dibuat polos: tanpa galeri dan footer.
-const halamanAuth = computed(() => ["masuk", "daftar", "daftar-penjual"].includes(route.name));
 const perluVerifikasi = computed(() => adalahPenjual() && !penjualTerverifikasi());
 const ditolak = computed(() => sesi.pengguna?.statusVerifikasi === "ditolak");
 </script>
@@ -40,5 +38,5 @@ const ditolak = computed(() => sesi.pengguna?.statusVerifikasi === "ditolak");
   <main id="konten" tabindex="-1">
     <RouterView />
   </main>
-  <SiteFooter v-if="!halamanAuth" />
+  <SiteFooter />
 </template>
