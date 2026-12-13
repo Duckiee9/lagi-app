@@ -735,3 +735,9 @@ html.lenis, html.lenis body { height: auto; }
   .chart-kecil text { font-size: 18px; }
   .chart-kecil .tot { font-size: 19px; }
 }
+
+/* Tabel sumber faktor dampak */
+.tbl-wrap td.sumber { font-size: .8rem; line-height: 1.45; min-width: 260px; color: var(--muted, #6b6b5e); }
+.tag-sumber { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .7rem; font-weight: 600; margin-right: 4px; background: #eee9dc; color: #555; }
+.tag-sumber.resmi { background: #dfeadf; color: #2f5a3f; }
+.tag-sumber.turunan { background: #f5e8c8; color: #7a5a10; }

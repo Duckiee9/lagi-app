@@ -89,8 +89,8 @@ export async function jenisByKode(kode, db = pool) {
 }
 
 export async function semuaJenis() {
-  const { rows } = await pool.query('SELECT kategori, kode, nama, berat_kg, emisi_kg_co2e FROM jenis_barang ORDER BY id');
-  return rows.map((r) => ({ kategori: r.kategori, kode: r.kode, nama: r.nama, beratKg: num(r.berat_kg), emisiKgCo2e: num(r.emisi_kg_co2e) }));
+  const { rows } = await pool.query('SELECT kategori, kode, nama, berat_kg, emisi_kg_co2e, status_sumber, sumber FROM jenis_barang ORDER BY id');
+  return rows.map((r) => ({ kategori: r.kategori, kode: r.kode, nama: r.nama, beratKg: num(r.berat_kg), emisiKgCo2e: num(r.emisi_kg_co2e), statusSumber: r.status_sumber, sumber: r.sumber }));
 }
 
 export async function fotoUtama(id) {

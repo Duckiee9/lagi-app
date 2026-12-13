@@ -115,7 +115,7 @@ async function ajukan() {
                 <div><b>{{ num(b.dampak.emisiKgCo2e, 1) }} kg</b><small>CO₂e dihindari</small></div>
                 <div><b>{{ rp(b.dampak.hemat) }}</b><small>{{ gratis ? "nilai yang diselamatkan" : "hemat untuk pembeli" }}</small></div>
               </div>
-              <p class="note-small">Estimasi dari faktor contoh per jenis barang. Lihat asumsinya di Impact Dashboard.</p>
+              <p class="note-small">Estimasi dari laporan produsen dan studi per jenis barang. Beberapa jenis belum punya sumber dan dihitung 0. Lihat sumbernya di Impact Dashboard.</p>
             </div>
 
             <div class="panel">

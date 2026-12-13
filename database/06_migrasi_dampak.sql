@@ -1,0 +1,20 @@
+-- Migrasi 06: faktor dampak berbasis sumber. Aman dijalankan sekali pada database yang sudah berjalan.
+BEGIN;
+ALTER TABLE jenis_barang ALTER COLUMN emisi_kg_co2e TYPE NUMERIC(8,2);
+ALTER TABLE jenis_barang ADD COLUMN IF NOT EXISTS status_sumber VARCHAR(10) NOT NULL DEFAULT 'belum';
+ALTER TABLE jenis_barang ADD COLUMN IF NOT EXISTS sumber VARCHAR(400) NOT NULL DEFAULT '';
+ALTER TABLE jenis_barang DROP CONSTRAINT IF EXISTS ck_jenis_status_sumber;
+ALTER TABLE jenis_barang ADD CONSTRAINT ck_jenis_status_sumber CHECK (status_sumber IN ('resmi','turunan','belum'));
+UPDATE jenis_barang SET emisi_kg_co2e=3.75, status_sumber='turunan', sumber='WRAP, Valuing Our Clothes (2017): 23,2 kg CO2e per kg pakaian; berat 0,25 kg adalah asumsi LAGI; x 64,6% (WRAP, Displacement Rates Untangled, 2025).' WHERE kode='atasan';
+UPDATE jenis_barang SET emisi_kg_co2e=11.99, status_sumber='turunan', sumber='WRAP, Valuing Our Clothes (2017): 23,2 kg CO2e per kg pakaian; berat 0,8 kg adalah asumsi LAGI; x 64,6% (WRAP, 2025).' WHERE kode='jaket';
+UPDATE jenis_barang SET emisi_kg_co2e=8.99, status_sumber='turunan', sumber='WRAP, Valuing Our Clothes (2017): 23,2 kg CO2e per kg pakaian; berat 0,6 kg adalah asumsi LAGI; x 64,6% (WRAP, 2025).' WHERE kode='celana';
+UPDATE jenis_barang SET emisi_kg_co2e=8.79, status_sumber='resmi', sumber='MIT Materials Systems Laboratory (Olivetti dkk., J. Cleaner Production, 2013): sepatu lari 30 lb CO2 (13,6 kg); x 64,6% (WRAP, 2025).' WHERE kode='sepatu';
+UPDATE jenis_barang SET emisi_kg_co2e=10.49, status_sumber='turunan', sumber='Belum ada studi khusus tas. Memakai faktor tekstil WRAP 23,2 kg CO2e/kg x berat asumsi 0,7 kg x 64,6%.' WHERE kode='tas';
+UPDATE jenis_barang SET emisi_kg_co2e=36.74, status_sumber='resmi', sumber='Apple, iPhone 11 Product Environmental Report: 72 kg CO2e (64GB), 79% dari produksi; x 64,6% (WRAP, 2025).' WHERE kode='hp';
+UPDATE jenis_barang SET emisi_kg_co2e=55.04, status_sumber='resmi', sumber='Apple, MacBook Air 13 inci M4 Product Environmental Report (Mar 2025): 120 kg CO2e (256GB), produksi 71%; x 64,6% (WRAP, 2025).' WHERE kode='laptop';
+UPDATE jenis_barang SET emisi_kg_co2e=0.00, status_sumber='belum', sumber='Belum ditemukan data jejak karbon produk kamera dari produsen. Tidak dihitung sampai ada sumber.' WHERE kode='kamera';
+UPDATE jenis_barang SET emisi_kg_co2e=8.40, status_sumber='resmi', sumber='Apple, AirPods Pro 3 Product Environmental Report (Sep 2025): 13 kg CO2e; x 64,6% (WRAP, 2025).' WHERE kode='audio';
+UPDATE jenis_barang SET emisi_kg_co2e=0.00, status_sumber='belum', sumber='Terlalu beragam untuk satu faktor. Tidak dihitung sampai ada sumber.' WHERE kode='rumah';
+UPDATE jenis_barang SET emisi_kg_co2e=0.00, status_sumber='belum', sumber='Terlalu beragam untuk satu faktor. Tidak dihitung sampai ada sumber.' WHERE kode='hobi';
+UPDATE jenis_barang SET emisi_kg_co2e=0.50, status_sumber='resmi', sumber='Sustainability (MDPI) 2025, penerbitan cetak Tiongkok: 0,777 kg CO2e per buku; x 64,6% (WRAP, 2025).' WHERE kode='buku';
+COMMIT;

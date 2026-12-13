@@ -10,7 +10,7 @@ CREATE TABLE pengguna (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   nama_lengkap VARCHAR(100) NOT NULL,
   email VARCHAR(254) NOT NULL UNIQUE CHECK (email = lower(email)),
-  peran VARCHAR(20) NOT NULL CHECK (peran IN ('pembeli', 'penjual')),
+  peran VARCHAR(20) NOT NULL CHECK (peran IN ('pembeli', 'penjual', 'admin')),
   aktif BOOLEAN NOT NULL DEFAULT TRUE,
   kata_sandi_hash TEXT,
   versi_token INTEGER NOT NULL DEFAULT 0 CHECK (versi_token >= 0),
@@ -27,10 +27,15 @@ CREATE TABLE toko (
   nomor_telepon VARCHAR(20) NOT NULL,
   status_verifikasi VARCHAR(20) NOT NULL DEFAULT 'menunggu'
     CHECK (status_verifikasi IN ('menunggu', 'terverifikasi', 'ditolak')),
-  dibuat_pada TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+  catatan_verifikasi VARCHAR(300),
+  diverifikasi_pada TIMESTAMPTZ,
+  dibuat_pada TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT ck_toko_ditolak CHECK (
+    status_verifikasi <> 'ditolak' OR char_length(btrim(COALESCE(catatan_verifikasi, ''))) >= 5
+  )
 );
 
--- Faktor dampak per jenis barang. Angka contoh, ganti dengan sumber resmi (LCA).
+-- Faktor dampak per jenis barang. emisi_kg_co2e = jejak karbon barang baru x tingkat penggantian (lihat docs/DAMPAK.md).
 CREATE TABLE jenis_barang (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   kategori VARCHAR(20) NOT NULL
@@ -38,7 +43,10 @@ CREATE TABLE jenis_barang (
   kode VARCHAR(20) NOT NULL UNIQUE,
   nama VARCHAR(40) NOT NULL,
   berat_kg NUMERIC(6,2) NOT NULL CHECK (berat_kg > 0),
-  emisi_kg_co2e NUMERIC(7,1) NOT NULL CHECK (emisi_kg_co2e >= 0)
+  emisi_kg_co2e NUMERIC(8,2) NOT NULL CHECK (emisi_kg_co2e >= 0),
+  status_sumber VARCHAR(10) NOT NULL DEFAULT 'belum'
+    CHECK (status_sumber IN ('resmi', 'turunan', 'belum')),
+  sumber VARCHAR(400) NOT NULL DEFAULT ''
 );
 
 CREATE TABLE barang (

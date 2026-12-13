@@ -202,14 +202,14 @@ const st = computed(() => props.data.status);
 
   <section class="panel" style="margin-top: 16px">
     <h2 style="font-size: 1.2rem">Cara perhitungan dan asumsi</h2>
-    <p>Setiap pesanan yang selesai dihitung sekali. Limbah dan CO₂e diambil dari faktor per jenis barang di bawah. Penghematan pembeli adalah harga barang baru dikurangi harga yang dibayar. Barang gratis dihitung sebagai nilai yang diselamatkan.</p>
-    <div class="notice"><Ikon nama="alert" /><span>Faktor ini contoh, belum bersumber dari studi daur hidup (LCA). Ganti dengan sumber resmi sebelum angka dipublikasikan.</span></div>
+    <p>Setiap pesanan yang selesai dihitung sekali. CO₂e dihindari = jejak karbon barang baru × 64,6%, yaitu tingkat penggantian pembelian baru menurut WRAP (2025). Penghematan pembeli adalah harga barang baru dikurangi harga yang dibayar. Barang gratis dihitung sebagai nilai yang diselamatkan.</p>
+    <div class="notice"><Ikon nama="alert" /><span>Angka CO₂e berasal dari laporan produsen dan studi yang disebut di tabel. Berat barang (limbah) masih asumsi LAGI. Jenis yang belum punya sumber tidak dihitung.</span></div>
     <div v-if="kat" class="tbl-wrap">
       <table>
-        <thead><tr><th>Kategori</th><th>Jenis</th><th>Limbah (kg)</th><th>CO₂e (kg)</th></tr></thead>
+        <thead><tr><th>Kategori</th><th>Jenis</th><th>Limbah (kg)</th><th>CO₂e dihindari (kg)</th><th>Sumber</th></tr></thead>
         <tbody>
           <template v-for="k in kat.kategori" :key="k.kode">
-            <tr v-for="j in k.jenis" :key="j.kode"><td>{{ k.label }}</td><td>{{ j.nama }}</td><td>{{ num(j.beratKg, 2) }}</td><td>{{ num(j.emisiKgCo2e, 1) }}</td></tr>
+            <tr v-for="j in k.jenis" :key="j.kode"><td>{{ k.label }}</td><td>{{ j.nama }}</td><td>{{ num(j.beratKg, 2) }}</td><td>{{ j.statusSumber === "belum" ? "–" : num(j.emisiKgCo2e, 2) }}</td><td class="sumber"><span class="tag-sumber" :class="j.statusSumber">{{ j.statusSumber === "resmi" ? "Sumber resmi" : j.statusSumber === "turunan" ? "Turunan" : "Belum ada" }}</span> {{ j.sumber }}</td></tr>
           </template>
         </tbody>
       </table>

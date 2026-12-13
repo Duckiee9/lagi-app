@@ -10,7 +10,8 @@ INSERT INTO pengguna (nama_lengkap, email, peran) VALUES
   ('Dewi Anggraini',  'gadget@lagi.test', 'penjual'),
   ('Yoga Saputra',    'rumah@lagi.test',  'penjual'),
   ('Maya Anggraeni',  'maya@lagi.test',   'penjual'),
-  ('Bagas Nugroho',   'baru@lagi.test',   'penjual');
+  ('Bagas Nugroho',   'baru@lagi.test',   'penjual'),
+  ('Admin LAGI.',     'admin@lagi.test',  'admin');
 
 INSERT INTO toko (pengguna_id, nama_toko, kota, bio, nomor_telepon, status_verifikasi)
 SELECT u.id, v.nama, v.kota, v.bio, v.telp, v.st
@@ -23,20 +24,20 @@ FROM (VALUES
 ) AS v(email, nama, kota, bio, telp, st)
 JOIN pengguna u ON u.email = v.email;
 
--- Faktor dampak contoh (bukan hasil studi daur hidup).
-INSERT INTO jenis_barang (kategori, kode, nama, berat_kg, emisi_kg_co2e) VALUES
-  ('fashion',    'atasan',  'Atasan',           0.25,   6),
-  ('fashion',    'jaket',   'Jaket',            0.80,  20),
-  ('fashion',    'celana',  'Celana',           0.60,  15),
-  ('fashion',    'sepatu',  'Sepatu',           0.90,  14),
-  ('fashion',    'tas',     'Tas',              0.70,  12),
-  ('elektronik', 'hp',      'Ponsel',           0.20,  60),
-  ('elektronik', 'laptop',  'Laptop & komputer',2.00, 250),
-  ('elektronik', 'kamera',  'Kamera',           0.60,  40),
-  ('elektronik', 'audio',   'Audio',            0.30,  15),
-  ('lifestyle',  'rumah',   'Rumah tangga',     1.00,   8),
-  ('lifestyle',  'hobi',    'Hobi & olahraga',  0.60,   6),
-  ('buku',       'buku',    'Buku',             0.30, 1.5);
+-- Faktor dampak berbasis sumber (lihat docs/DAMPAK.md).
+INSERT INTO jenis_barang (kategori, kode, nama, berat_kg, emisi_kg_co2e, status_sumber, sumber) VALUES
+  ('fashion','atasan','Atasan',0.25,3.75,'turunan','WRAP, Valuing Our Clothes (2017): 23,2 kg CO2e per kg pakaian; berat 0,25 kg adalah asumsi LAGI; x 64,6% (WRAP, Displacement Rates Untangled, 2025).'),
+  ('fashion','jaket','Jaket',0.80,11.99,'turunan','WRAP, Valuing Our Clothes (2017): 23,2 kg CO2e per kg pakaian; berat 0,8 kg adalah asumsi LAGI; x 64,6% (WRAP, 2025).'),
+  ('fashion','celana','Celana',0.60,8.99,'turunan','WRAP, Valuing Our Clothes (2017): 23,2 kg CO2e per kg pakaian; berat 0,6 kg adalah asumsi LAGI; x 64,6% (WRAP, 2025).'),
+  ('fashion','sepatu','Sepatu',0.90,8.79,'resmi','MIT Materials Systems Laboratory (Olivetti dkk., J. Cleaner Production, 2013): sepatu lari 30 lb CO2 (13,6 kg); x 64,6% (WRAP, 2025).'),
+  ('fashion','tas','Tas',0.70,10.49,'turunan','Belum ada studi khusus tas. Memakai faktor tekstil WRAP 23,2 kg CO2e/kg x berat asumsi 0,7 kg x 64,6%.'),
+  ('elektronik','hp','Ponsel',0.20,36.74,'resmi','Apple, iPhone 11 Product Environmental Report: 72 kg CO2e (64GB), 79% dari produksi; x 64,6% (WRAP, 2025).'),
+  ('elektronik','laptop','Laptop & komputer',2.00,55.04,'resmi','Apple, MacBook Air 13 inci M4 Product Environmental Report (Mar 2025): 120 kg CO2e (256GB), produksi 71%; x 64,6% (WRAP, 2025).'),
+  ('elektronik','kamera','Kamera',0.60,0.00,'belum','Belum ditemukan data jejak karbon produk kamera dari produsen. Tidak dihitung sampai ada sumber.'),
+  ('elektronik','audio','Audio',0.30,8.40,'resmi','Apple, AirPods Pro 3 Product Environmental Report (Sep 2025): 13 kg CO2e; x 64,6% (WRAP, 2025).'),
+  ('lifestyle','rumah','Rumah tangga',1.00,0.00,'belum','Terlalu beragam untuk satu faktor. Tidak dihitung sampai ada sumber.'),
+  ('lifestyle','hobi','Hobi & olahraga',0.60,0.00,'belum','Terlalu beragam untuk satu faktor. Tidak dihitung sampai ada sumber.'),
+  ('buku','buku','Buku',0.30,0.50,'resmi','Sustainability (MDPI) 2025, penerbitan cetak Tiongkok: 0,777 kg CO2e per buku; x 64,6% (WRAP, 2025).');
 
 -- Barang yang tayang. hari = berapa hari lalu diunggah.
 INSERT INTO barang (toko_id, jenis_barang_id, nama, deskripsi, jenis_transaksi, harga_jual, harga_baru,

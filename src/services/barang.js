@@ -15,7 +15,7 @@ export async function kategori() {
   return {
     kategori: Object.entries(KATEGORI).map(([kode, k]) => ({
       kode, label: k.label,
-      jenis: jenis.filter((j) => j.kategori === kode).map(({ kode: kd, nama, beratKg, emisiKgCo2e }) => ({ kode: kd, nama, beratKg, emisiKgCo2e })),
+      jenis: jenis.filter((j) => j.kategori === kode).map(({ kode: kd, nama, beratKg, emisiKgCo2e, statusSumber, sumber }) => ({ kode: kd, nama, beratKg, emisiKgCo2e, statusSumber, sumber })),
       kolom: k.kolom,
     })),
     grade: GRADE,
