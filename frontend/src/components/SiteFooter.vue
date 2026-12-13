@@ -1,6 +1,6 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from "vue";
-import { RouterLink, useRoute } from "vue-router";
+import { RouterLink } from "vue-router";
 import GaleriStrip from "./GaleriStrip.vue";
 import TepiSobek from "./TepiSobek.vue";
 import Ikon from "./Ikon.vue";
@@ -8,7 +8,6 @@ import { KONTAK, TAHUN } from "../lib/situs.js";
 import { sesi } from "../lib/session.js";
 import { useKategori } from "../composables/useKategori.js";
 
-const route = useRoute();
 const { data } = useKategori();
 const tampil = ref(false);
 const geser = () => (tampil.value = window.scrollY > 500);
@@ -18,7 +17,7 @@ const keAtas = () => window.scrollTo({ top: 0, behavior: "smooth" });
 </script>
 
 <template>
-  <GaleriStrip v-if="route.name === 'beranda'" />
+  <GaleriStrip />
   <footer class="site-footer">
     <TepiSobek :seed="7" balik />
     <div class="container">
@@ -36,6 +35,7 @@ const keAtas = () => window.scrollTo({ top: 0, behavior: "smooth" });
           <RouterLink to="/jelajah">Jelajah</RouterLink>
           <RouterLink to="/gratis">Give It Forward</RouterLink>
           <RouterLink to="/dampak">Impact Dashboard</RouterLink>
+          <RouterLink to="/tim">Profil Tim</RouterLink>
         </div>
         <div>
           <h2>Kategori</h2>

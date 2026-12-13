@@ -755,3 +755,31 @@ html.lenis, html.lenis body { height: auto; }
 .peran-pilih .peran.on { background: var(--surface); border-color: var(--brand); box-shadow: 0 2px 10px rgba(0,0,0,.07); }
 .peran-pilih .peran.on b { color: var(--brand); }
 @media (max-width: 480px) { .peran-pilih .peran small { display: none; } }
+
+/* Profil tim */
+.tim { padding-bottom: 56px; }
+.tim-jumlah { display: grid; justify-items: end; gap: 2px; padding-left: 20px; border-left: 1px solid var(--line); }
+.tim-jumlah strong { font-family: var(--f-display); font-size: 2.4rem; line-height: 1; }
+.tim-jumlah span { font-size: .8rem; color: var(--ink-2); }
+.tim-utama { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; margin-bottom: 16px; }
+.tim-foto { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 28%; border-radius: 18px; background: var(--surface-2); }
+.tim-isi h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 4px 0 10px; }
+.tim-isi h3 { font-size: 1rem; margin: 18px 0 0; }
+.tim-tag, .tim-fokus { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.tim-fokus { margin-top: 16px; }
+.tim-ringkas { color: var(--ink-2); font-size: .92rem; margin: 12px 0 0; }
+.tim-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.tim-kartu { display: grid; gap: 6px; text-align: left; font: inherit; color: inherit; cursor: pointer; align-content: start; border: 1px solid var(--line); transition: border-color .2s, box-shadow .2s, transform .2s; }
+.tim-kartu:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.07); }
+.tim-kartu.on { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); background: var(--surface-2); }
+.tim-kecil { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; object-position: 50% 22%; margin-bottom: 6px; }
+.tim-nama { font-family: var(--f-display); font-size: 1.2rem; }
+.tim-peran { color: var(--brand); font-weight: 700; font-size: .82rem; }
+.tim-kartu .tim-ringkas { margin: 2px 0 6px; font-size: .84rem; }
+@media (max-width: 900px) { .tim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .tim-utama { grid-template-columns: 1fr; }
+  .tim-foto { max-width: 220px; }
+  .tim-grid { grid-template-columns: minmax(0, 1fr); }
+  .tim-jumlah { display: none; }
+}
