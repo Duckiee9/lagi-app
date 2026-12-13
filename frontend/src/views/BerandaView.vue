@@ -57,6 +57,25 @@ async function pilihTab(kode) {
 }
 const kartuContoh = computed(() => contoh.value[tabAktif.value] || null);
 
+// Kartu 3D: miring mengikuti kursor. Di layar sentuh kartu hanya melayang pelan (CSS).
+function miring(e) {
+  if (e.pointerType === "touch") return;
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5;
+  const y = (e.clientY - r.top) / r.height - 0.5;
+  el.style.setProperty("--ry", `${(x * 12).toFixed(2)}deg`);
+  el.style.setProperty("--rx", `${(-y * 9).toFixed(2)}deg`);
+  el.style.setProperty("--gx", `${((x + 0.5) * 100).toFixed(0)}%`);
+  el.classList.add("aktif");
+}
+function lurus(e) {
+  const el = e.currentTarget;
+  el.style.setProperty("--ry", "0deg");
+  el.style.setProperty("--rx", "0deg");
+  el.classList.remove("aktif");
+}
+
 
 // Tiga slide hero; slide ber-data hanya ditampilkan bila datanya ada.
 const slides = computed(() => {
@@ -208,11 +227,10 @@ onUnmounted(() => {
         </ul>
       </div>
       <div>
-        <div class="tabs" role="group" aria-label="Contoh kartu per kategori">
-          <button v-for="k in kategori?.kategori || []" :key="k.kode" type="button" class="chip" :aria-pressed="tabAktif === k.kode" @click="pilihTab(k.kode)">{{ k.label }}</button>
+        <div v-if="kartuContoh" class="kartu-3d" @pointermove="miring" @pointerleave="lurus">
+          <div class="kartu-3d-in"><HonestCard :barang="kartuContoh" /></div>
         </div>
-        <HonestCard v-if="kartuContoh" :barang="kartuContoh" />
-        <p v-else-if="!memuatContoh" class="note-small">Belum ada barang di kategori ini untuk dijadikan contoh kartu.</p>
+        <p v-else-if="!memuatContoh" class="note-small">Belum ada barang untuk dijadikan contoh kartu.</p>
       </div>
     </div>
   </section>
