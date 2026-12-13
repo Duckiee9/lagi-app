@@ -50,7 +50,7 @@ function batangBulat(x, y, w, h, r, bulatAtas) {
 }
 
 const grafik = computed(() => {
-  const data = props.data.perBulan;
+  const data = props.data.perBulan ?? [];
   const W = 520, H = 190, ml = 28, mr = 8, mt = 22, mb = 26;
   const iw = W - ml - mr, ih = H - mt - mb;
   const maks = Math.max(1, ...data.map((d) => d.dijual + d.digratiskan));
@@ -86,7 +86,7 @@ const grafik = computed(() => {
 const WARNA_KATEGORI = ["#bd565e", "#aaa57c", "#4b6b57", "#d9a441"];
 const R_DONAT = 56;
 const donat = computed(() => {
-  const daftar = props.data.perKategori.filter((k) => k.jumlah > 0);
+  const daftar = (props.data.perKategori ?? []).filter((k) => k.jumlah > 0);
   const total = daftar.reduce((a, k) => a + k.jumlah, 0);
   const C = 2 * Math.PI * R_DONAT;
   const celah = daftar.length > 1 ? 3 : 0;
@@ -105,7 +105,7 @@ const donat = computed(() => {
   return { total, segmen, r: R_DONAT };
 });
 
-const totalEnamBulan = computed(() => props.data.perBulan.reduce((a, b) => a + b.dijual + b.digratiskan, 0));
+const totalEnamBulan = computed(() => (props.data.perBulan ?? []).reduce((a, b) => a + b.dijual + b.digratiskan, 0));
 const labelKategori = (kode) => kat.value?.kategori.find((k) => k.kode === kode)?.label || kode;
 const st = computed(() => props.data.status);
 </script>
