@@ -32,7 +32,7 @@ const ditolak = computed(() => sesi.pengguna?.statusVerifikasi === "ditolak");
 <template>
   <SiteHeader />
   <div v-if="perluVerifikasi" class="banner-verif" role="status">
-    <template v-if="ditolak">Verifikasi toko Anda ditolak. Perbarui data toko di <RouterLink to="/toko/profil">Profil toko</RouterLink> atau hubungi admin.</template>
+    <template v-if="ditolak">Verifikasi toko Anda ditolak<template v-if="sesi.pengguna.catatanVerifikasi">: {{ sesi.pengguna.catatanVerifikasi }}</template>. Perbarui data toko di <RouterLink to="/toko/profil">Profil toko</RouterLink>; pengajuan akan ditinjau ulang.</template>
     <template v-else>Toko Anda menunggu verifikasi. Anda dapat menjual setelah admin menyetujui. Lengkapi data di <RouterLink to="/toko/profil">Profil toko</RouterLink>.</template>
   </div>
   <main id="konten" tabindex="-1">

@@ -15,6 +15,9 @@ EXCEPTION WHEN OTHERS THEN
   END IF;
 END $f$ LANGUAGE plpgsql;
 
+SELECT pg_temp.harus_gagal('toko ditolak wajib punya alasan',
+  $$UPDATE toko SET status_verifikasi = 'ditolak' WHERE nomor_telepon = '081200000005'$$, '23514');
+
 SELECT pg_temp.harus_gagal('barang gratis tidak boleh berharga',
   $$INSERT INTO barang (toko_id, jenis_barang_id, nama, jenis_transaksi, harga_jual, harga_baru, grade, kondisi)
     VALUES (1, 1, 'Uji barang gratis', 'gratis', 5000, 10000, 'Baik', '{}')$$, '23514');
@@ -45,7 +48,7 @@ SELECT pg_temp.harus_gagal('email harus unik',
   $$INSERT INTO pengguna (nama_lengkap, email, peran) VALUES ('Uji', 'sari@lagi.test', 'pembeli')$$, '23505');
 
 SELECT pg_temp.harus_gagal('peran tidak dikenal ditolak',
-  $$INSERT INTO pengguna (nama_lengkap, email, peran) VALUES ('Uji', 'x@lagi.test', 'admin')$$, '23514');
+  $$INSERT INTO pengguna (nama_lengkap, email, peran) VALUES ('Uji', 'x@lagi.test', 'superuser')$$, '23514');
 
 -- Satu barang hanya boleh punya satu pesanan berjalan.
 SELECT pg_temp.harus_gagal('dua pesanan berjalan untuk satu barang',

@@ -11,6 +11,7 @@
     "db:sandi-demo": "node scripts/atur-sandi-demo.js",
     "db:cek": "node scripts/cek-db.js",
     "toko:verifikasi": "node scripts/verifikasi-toko.js",
+    "admin:buat": "node scripts/buat-admin.js",
     "uji": "node --test test/*.test.js",
     "uji:api": "node scripts/uji-api.js"
   },

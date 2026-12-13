@@ -8,6 +8,7 @@ export const sesi = reactive({
 });
 
 export const adalahPembeli = () => sesi.pengguna?.peran === "pembeli";
+export const adalahAdmin = () => sesi.pengguna?.peran === "admin";
 export const adalahPenjual = () => sesi.pengguna?.peran === "penjual";
 export const penjualTerverifikasi = () => adalahPenjual() && sesi.pengguna.statusVerifikasi === "terverifikasi";
 

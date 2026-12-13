@@ -66,3 +66,6 @@ Halaman `http://localhost:3000/uji` untuk mencoba endpoint dengan tangan.
 - Pembayaran disimulasikan: status `dibayar` dicatat saat pesanan selesai. Belum ada payment gateway, kurir, chat, atau peran admin (verifikasi toko lewat CLI).
 - Foto disimpan sebagai BYTEA (maks 2 MiB). Untuk skala besar, pindahkan ke object storage.
 - Token akses berlaku 15 menit tanpa refresh token. `POST /auth/logout` mencabut semua token pengguna.
+
+## Panel admin
+Database yang sudah berjalan: jalankan `database/05_migrasi_admin.sql` lalu `database/06_migrasi_dampak.sql` (sekali). Buat admin dengan `npm run admin:buat`. Halaman: `/admin`.

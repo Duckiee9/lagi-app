@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { muatSesi, penjualTerverifikasi, sesi } from "../lib/session.js";
 
-// meta: masuk (wajib login), peran (pembeli | penjual), verifikasi (penjual wajib terverifikasi)
+// meta: masuk (wajib login), peran (pembeli | penjual | admin), verifikasi (penjual wajib terverifikasi)
 const rute = [
   { path: "/", name: "beranda", component: () => import("../views/BerandaView.vue") },
   { path: "/jelajah", name: "jelajah", component: () => import("../views/KatalogView.vue") },
@@ -14,6 +14,7 @@ const rute = [
   { path: "/pesanan/:id", name: "pesanan-detail", component: () => import("../views/DetailPesananView.vue"), props: true, meta: { masuk: true, verifikasi: true } },
   { path: "/permintaan-saya", name: "permintaan-saya", component: () => import("../views/PermintaanSayaView.vue"), meta: { masuk: true, peran: "pembeli" } },
   { path: "/dashboard", name: "dashboard", component: () => import("../views/DashboardView.vue"), meta: { masuk: true, verifikasi: true } },
+  { path: "/admin", name: "admin", component: () => import("../views/AdminView.vue"), meta: { masuk: true, peran: "admin" } },
   { path: "/dampak", name: "dampak", component: () => import("../views/DampakPlatformView.vue") },
   { path: "/toko/barang", name: "toko-barang", component: () => import("../views/penjual/BarangSayaView.vue"), meta: { masuk: true, peran: "penjual", verifikasi: true } },
   { path: "/toko/barang/baru", name: "toko-barang-baru", component: () => import("../views/penjual/FormBarangView.vue"), meta: { masuk: true, peran: "penjual", verifikasi: true } },

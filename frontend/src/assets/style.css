@@ -741,3 +741,8 @@ html.lenis, html.lenis body { height: auto; }
 .tag-sumber { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .7rem; font-weight: 600; margin-right: 4px; background: #eee9dc; color: #555; }
 .tag-sumber.resmi { background: #dfeadf; color: #2f5a3f; }
 .tag-sumber.turunan { background: #f5e8c8; color: #7a5a10; }
+
+/* Panel admin */
+.tab-admin { font: inherit; font-weight: 600; font-size: .85rem; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.tab-admin.on { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.metrics .metric strong { font-size: 1.8rem; }

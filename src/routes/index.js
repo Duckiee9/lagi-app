@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { Auth, Barang, Dashboard, Permintaan, Pesanan } from '../controllers/index.js';
+import { Admin, Auth, Barang, Dashboard, Permintaan, Pesanan } from '../controllers/index.js';
 import { loginOpsional, wajibLogin, wajibPenjualTerverifikasi, wajibPeran } from '../middleware/auth.js';
 import { batasAuth } from '../middleware/rate.js';
 
@@ -46,5 +46,11 @@ r.post('/pesanan/:id/aksi', wajibLogin, Pesanan.aksi);
 // Dashboard
 r.get('/dashboard/platform', Dashboard.platform);
 r.get('/dashboard', wajibLogin, Dashboard.akun);
+
+// Admin
+const admin = wajibPeran('admin');
+r.get('/admin/ringkasan', wajibLogin, admin, Admin.ringkasan);
+r.get('/admin/toko', wajibLogin, admin, Admin.daftarToko);
+r.post('/admin/toko/:id/verifikasi', wajibLogin, admin, Admin.verifikasi);
 
 export default r;

@@ -2,7 +2,7 @@ import { pool } from '../db/pool.js';
 
 const PROFIL = `
   SELECT p.id, p.nama_lengkap, p.email, p.peran, p.aktif, p.kata_sandi_hash, p.versi_token,
-         t.id AS toko_id, t.status_verifikasi, t.nama_toko, t.kota, t.bio, t.nomor_telepon
+         t.id AS toko_id, t.status_verifikasi, t.catatan_verifikasi, t.nama_toko, t.kota, t.bio, t.nomor_telepon
     FROM pengguna p LEFT JOIN toko t ON t.pengguna_id = p.id`;
 
 export const cariByEmail = async (email, db = pool) =>
@@ -29,7 +29,11 @@ export const buatToko = (db, { penggunaId, namaToko, kota, bio, nomorTelepon }) 
 
 export const ubahToko = (penggunaId, { namaToko, kota, bio, nomorTelepon }) =>
   pool.query(
-    `UPDATE toko SET nama_toko = $2, kota = $3, bio = $4, nomor_telepon = $5 WHERE pengguna_id = $1`,
+    // Penjual yang ditolak lalu memperbarui data tokonya otomatis kembali ke antrean verifikasi.
+    `UPDATE toko SET nama_toko = $2, kota = $3, bio = $4, nomor_telepon = $5,
+            catatan_verifikasi = CASE WHEN status_verifikasi = 'ditolak' THEN NULL ELSE catatan_verifikasi END,
+            status_verifikasi = CASE WHEN status_verifikasi = 'ditolak' THEN 'menunggu' ELSE status_verifikasi END
+      WHERE pengguna_id = $1`,
     [penggunaId, namaToko, kota, bio, nomorTelepon],
   );
 

@@ -1,4 +1,5 @@
 import { bungkus, paramId, sukses } from '../lib/api.js';
+import * as admin from '../services/admin.js';
 import * as auth from '../services/auth.js';
 import * as barang from '../services/barang.js';
 import * as dashboard from '../services/dashboard.js';
@@ -58,4 +59,13 @@ export const Pesanan = {
 export const Dashboard = {
   akun: bungkus(async (req, res) => sukses(res, await dashboard.akun(req.user))),
   platform: bungkus(async (_req, res) => sukses(res, await dashboard.platform())),
+};
+
+export const Admin = {
+  ringkasan: bungkus(async (_req, res) => sukses(res, await admin.ringkasan())),
+  daftarToko: bungkus(async (req, res) => {
+    const { data, meta } = await admin.daftarToko(req.query);
+    sukses(res, data, 200, meta);
+  }),
+  verifikasi: bungkus(async (req, res) => sukses(res, await admin.verifikasi(paramId(req.params.id), body(req)))),
 };

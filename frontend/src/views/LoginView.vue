@@ -19,7 +19,7 @@ async function kirimForm() {
   try {
     const p = await masuk(f.email.trim(), f.kataSandi);
     const next = String(route.query.next || "");
-    router.push(next.startsWith("/") && !next.startsWith("//") ? next : p.peran === "penjual" ? "/toko/barang" : "/");
+    router.push(next.startsWith("/") && !next.startsWith("//") ? next : p.peran === "penjual" ? "/toko/barang" : p.peran === "admin" ? "/admin" : "/");
   } catch (e) {
     galat.value = e.message;
   } finally {

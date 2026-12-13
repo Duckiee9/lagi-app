@@ -11,7 +11,7 @@ const HASH_TIRUAN = bcrypt.hashSync('tiruan-agar-waktu-sama', authConfig.bcryptC
 
 export const profil = (r) => ({
   id: r.id, namaLengkap: r.nama_lengkap, email: r.email, peran: r.peran,
-  tokoId: r.toko_id ?? null, statusVerifikasi: r.status_verifikasi ?? null,
+  tokoId: r.toko_id ?? null, statusVerifikasi: r.status_verifikasi ?? null, catatanVerifikasi: r.catatan_verifikasi ?? null,
   namaToko: r.nama_toko ?? null, kota: r.kota ?? null, bio: r.bio ?? null, nomorTelepon: r.nomor_telepon ?? null,
 });
 

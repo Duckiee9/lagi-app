@@ -143,7 +143,7 @@ Pembatalan dan penolakan mengembalikan barang ke `aktif`. Pesanan selesai mengub
 | Metode | Path | Keterangan |
 |---|---|---|
 | GET | `/dashboard` | Login. Cakupan akun (pembeli: pesanannya; penjual: pesanan tokonya). |
-| GET | `/dashboard/platform` | Publik. Hanya agregat dampak platform. |
+| GET | `/dashboard/platform` | Publik. Seluruh platform. |
 
 ```json
 {
@@ -156,8 +156,19 @@ Pembatalan dan penolakan mengembalikan barang ke `aktif`. Pesanan selesai mengub
 }
 ```
 
-`uang` = pendapatan (penjual), total dibelanjakan (pembeli), , dihitung dari pesanan `selesai`. `hemat` = harga barang baru dikurangi harga bayar, `null` untuk penjual. `skorKesesuaian` bernilai `null` bila belum ada data. `perBulan` selalu 6 bulan terakhir. Contoh JSON di atas menunjukkan format akun. Endpoint publik hanya mengirim `cakupan`, `ringkas.barangBerpindah`, `ringkas.digratiskan`, estimasi berat dan emisi pada `dampak`, `perKategori`, serta `perBulan` dengan `bulan`, `label`, dan `total`. Faktor berat dan emisi berasal dari tabel `jenis_barang` dan hanya contoh.
+`uang` = pendapatan (penjual), total dibelanjakan (pembeli), atau total transaksi (platform), dihitung dari pesanan `selesai`. `hemat` = harga barang baru dikurangi harga bayar, `null` untuk penjual. `skorKesesuaian` bernilai `null` bila belum ada data. `perBulan` selalu 6 bulan terakhir. Faktor berat dan emisi berasal dari tabel `jenis_barang` dan hanya contoh.
 
 ## Kode galat umum
 
 `VALIDATION_ERROR` 400, `AUTH_REQUIRED` / `TOKEN_INVALID` / `TOKEN_EXPIRED` / `SESSION_REVOKED` 401, `ROLE_FORBIDDEN` / `PROVIDER_NOT_VERIFIED` 403, `*_NOT_FOUND` 404, `INVALID_STATE` / `OFFER_UNAVAILABLE` / `DATA_CONFLICT` 409, `AUTH_RATE_LIMIT` 429.
+
+## Admin (peran `admin`)
+
+| Metode | Path | Keterangan |
+|---|---|---|
+| GET | `/api/admin/ringkasan` | Jumlah pengguna, toko per status, barang, pesanan |
+| GET | `/api/admin/toko?status=&page=` | Daftar toko (status: menunggu, terverifikasi, ditolak; kosong = semua). Menunggu tampil paling atas |
+| POST | `/api/admin/toko/:id/verifikasi` | Body `{ status, catatan }`. `catatan` wajib (min. 5 huruf) bila `status` = `ditolak`. 409 bila status sama (kecuali ditolak) |
+
+Buat akun admin: `ADMIN_PASSWORD=... npm run admin:buat -- email@contoh.com "Nama Admin"`.
+Penjual yang ditolak dapat memperbarui profil tokonya; statusnya kembali `menunggu` dan alasan dihapus.

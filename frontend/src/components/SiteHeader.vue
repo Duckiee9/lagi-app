@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import Ikon from "./Ikon.vue";
-import { adalahPembeli, adalahPenjual, keluar, sesi } from "../lib/session.js";
+import { adalahAdmin, adalahPembeli, adalahPenjual, keluar, sesi } from "../lib/session.js";
 import { inisial } from "../lib/format.js";
 
 const route = useRoute();
@@ -10,6 +10,7 @@ const router = useRouter();
 const terbuka = ref(false);
 const menempel = ref(false);
 const melayang = computed(() => route.name === "beranda");
+const namaDepan = computed(() => (sesi.pengguna?.namaLengkap || "").split(" ")[0]);
 
 const geser = () => {
   menempel.value = window.scrollY > 40;
@@ -42,17 +43,18 @@ async function logout() {
         <RouterLink class="nav" to="/gratis">Give It Forward</RouterLink>
         <template v-if="adalahPenjual()">
           <RouterLink class="nav" to="/toko/barang">Barang saya</RouterLink>
-          <RouterLink class="nav" to="/toko/permintaan">Permintaan masuk</RouterLink>
-          <RouterLink class="nav" to="/toko/profil">Profil toko</RouterLink>
+          <RouterLink class="nav" to="/toko/permintaan">Permintaan</RouterLink>
+          <RouterLink class="nav" to="/toko/profil">Toko saya</RouterLink>
         </template>
         <RouterLink v-if="adalahPembeli()" class="nav" to="/permintaan-saya">Permintaan saya</RouterLink>
-        <RouterLink v-if="sesi.pengguna" class="nav" to="/pesanan">Pesanan</RouterLink>
-        <RouterLink class="nav" :to="sesi.pengguna ? '/dashboard' : '/dampak'">Impact</RouterLink>
+        <RouterLink v-if="adalahAdmin()" class="nav" to="/admin">Admin</RouterLink>
+        <RouterLink v-if="sesi.pengguna && !adalahAdmin()" class="nav" to="/pesanan">Pesanan</RouterLink>
+        <RouterLink class="nav" :to="sesi.pengguna && !adalahAdmin() ? '/dashboard' : '/dampak'">Impact</RouterLink>
         <RouterLink class="icon-btn cari-btn" to="/jelajah" aria-label="Cari barang"><Ikon nama="search" /></RouterLink>
         <template v-if="sesi.pengguna">
           <span class="chip-akun">
             <span class="av" aria-hidden="true">{{ inisial(sesi.pengguna.namaLengkap) }}</span>
-            <span>{{ sesi.pengguna.namaLengkap }}<small>{{ sesi.pengguna.peran }}</small></span>
+            <span>{{ namaDepan }}<small>{{ sesi.pengguna.peran }}</small></span>
           </span>
           <button class="btn btn-quiet btn-sm" type="button" @click="logout"><Ikon nama="out" />Keluar</button>
         </template>
