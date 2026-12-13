@@ -8,8 +8,9 @@ test('email dinormalkan dan divalidasi', () => {
   assert.throws(() => in_.email('bukan-email'));
 });
 
-test('kata sandi minimal 15 karakter', () => {
-  assert.throws(() => in_.kataSandi('pendek'), /minimal 15/);
+test('kata sandi minimal 6 karakter', () => {
+  assert.throws(() => in_.kataSandi('abcde'), /minimal 6/);
+  assert.equal(in_.kataSandi('abcdef'), 'abcdef');
   assert.equal(in_.kataSandi('sandi-yang-cukup-panjang'), 'sandi-yang-cukup-panjang');
   assert.throws(() => in_.kataSandi('x'.repeat(129)));
 });

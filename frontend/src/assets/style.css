@@ -87,7 +87,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn-wide { width: 100%; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 6px; }
-input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], select, textarea {
+input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], input[type="tel"], select, textarea {
   width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line);
   background: var(--surface); transition: border-color 0.12s;
 }
@@ -746,3 +746,12 @@ html.lenis, html.lenis body { height: auto; }
 .tab-admin { font: inherit; font-weight: 600; font-size: .85rem; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; }
 .tab-admin.on { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
 .metrics .metric strong { font-size: 1.8rem; }
+
+/* Pilih jenis akun saat daftar */
+.peran-pilih { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px; background: var(--surface-2); border-radius: 18px; }
+.peran-pilih .peran { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 13px; border: 2px solid transparent; color: var(--ink-2); text-decoration: none; line-height: 1.25; }
+.peran-pilih .peran b { display: block; font-size: 1rem; color: var(--ink); }
+.peran-pilih .peran small { display: block; font-size: .74rem; color: var(--ink-2); }
+.peran-pilih .peran.on { background: var(--surface); border-color: var(--brand); box-shadow: 0 2px 10px rgba(0,0,0,.07); }
+.peran-pilih .peran.on b { color: var(--brand); }
+@media (max-width: 480px) { .peran-pilih .peran small { display: none; } }

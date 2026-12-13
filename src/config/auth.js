@@ -13,6 +13,6 @@ export const authConfig = {
   algoritma: 'HS256',
   penerbit: 'lagi-api',
   bcryptCost: 12,
-  sandiMin: 15,
+  sandiMin: 6,
   sandiMaks: 128,
 };

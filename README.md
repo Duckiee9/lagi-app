@@ -42,7 +42,7 @@ npm start                                   # API di http://localhost:3000
 cd frontend && npm install && npm run dev   # http://127.0.0.1:5173
 ```
 
-`JWT_SECRET` harus 64 karakter hex: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Kata sandi minimal 15 karakter, jadi `DEMO_PASSWORD` juga harus selurus itu.
+`JWT_SECRET` harus 64 karakter hex: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Kata sandi minimal 6 karakter, jadi `DEMO_PASSWORD` juga harus selurus itu.
 
 Akun contoh (kata sandi = `DEMO_PASSWORD`): pembeli `sari@lagi.test`; penjual `toko@`, `gadget@`, `rumah@`, `maya@` dengan domain `lagi.test`.
 

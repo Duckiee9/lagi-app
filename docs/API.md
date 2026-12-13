@@ -16,7 +16,7 @@ Base URL: `/api`. Semua body dan respons JSON, kecuali foto (biner).
 
 | Metode | Path | Body | Hasil |
 |---|---|---|---|
-| POST | `/auth/registrasi` | `namaLengkap, email, kataSandi` (min 15 karakter) | 201 `pengguna` |
+| POST | `/auth/registrasi` | `namaLengkap, email, kataSandi` (min 6 karakter) | 201 `pengguna` |
 | POST | `/auth/registrasi-penjual` | `namaLengkap, email, kataSandi, namaToko, kota, nomorTelepon, bio?` | 201 `pengguna` (status `menunggu`) |
 | POST | `/auth/login` | `email, kataSandi` | `{ accessToken, tokenType, expiresIn, pengguna }` |
 | GET | `/auth/saya` | | `pengguna` |

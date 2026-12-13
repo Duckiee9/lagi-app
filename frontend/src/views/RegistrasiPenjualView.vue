@@ -2,6 +2,7 @@
 import { reactive, ref } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import { kirim } from "../lib/api.js";
+import PilihPeran from "../components/PilihPeran.vue";
 import { masuk } from "../lib/session.js";
 
 const router = useRouter();
@@ -29,7 +30,8 @@ async function daftar() {
     <div class="auth" style="max-width: 640px">
       <div class="auth-card">
         <div>
-          <p class="eyebrow">Daftar penjual</p>
+          <PilihPeran aktif="penjual" />
+          <p class="eyebrow" style="margin-top: 18px">Daftar sebagai <b>penjual</b></p>
           <h1 style="font-size: 2rem; margin-top: 8px">Mulai berjualan atau memberi</h1>
           <p class="muted">Toko baru perlu diverifikasi admin sebelum bisa menerbitkan barang.</p>
         </div>
@@ -40,8 +42,8 @@ async function daftar() {
           </div>
           <div class="field">
             <label for="p-sandi">Kata sandi</label>
-            <input id="p-sandi" v-model="f.kataSandi" type="password" autocomplete="new-password" minlength="15" required />
-            <span class="hint">Minimal 15 karakter.</span>
+            <input id="p-sandi" v-model="f.kataSandi" type="password" autocomplete="new-password" minlength="6" required />
+            <span class="hint">Minimal 6 karakter.</span>
           </div>
           <div class="grid-2">
             <div class="field"><label for="p-toko">Nama toko</label><input id="p-toko" v-model="f.namaToko" type="text" required /></div>
