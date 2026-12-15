@@ -1,3 +1,4 @@
+
 import { galat } from './api.js';
 import { authConfig } from '../config/auth.js';
 
@@ -37,9 +38,17 @@ export function kataSandi(v) {
   return v;
 }
 
+// Mendukung nomor seluler, telepon rumah, dan kode negara Indonesia.
 export function telepon(v) {
   const t = teks(v, 'Nomor telepon', { maks: 20 }).replace(/[\s-]/g, '');
-  if (!/^(\+62|0)8\d{7,12}$/.test(t)) throw galat.validasi('Nomor telepon tidak valid (contoh: 081234567890).');
+
+  const seluler = /^(?:\+62|62|0)8\d{7,12}$/;
+  const rumah = /^(?:\+62|62|0)[2-7]\d{7,11}$/;
+
+  if (!seluler.test(t) && !rumah.test(t)) {
+    throw galat.validasi('Nomor telepon tidak valid (contoh: 081234567890).');
+  }
+
   return t;
 }
 
