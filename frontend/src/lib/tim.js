@@ -4,8 +4,8 @@
 export const TIM = [
   {
     id: "lead",
-    nama: "Ilham",
-    nim: "",
+    nama: "Arifin Ilham",
+    nim: "23367061",
     peran: "Project Lead & Full-Stack Developer",
     foto: "/tim/ilham.jpg",
     ringkas: "Merancang arsitektur LAGI. dan memastikan frontend, backend, dan database berjalan sebagai satu sistem.",
