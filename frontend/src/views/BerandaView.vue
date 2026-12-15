@@ -9,7 +9,8 @@ import TepiSobek from "../components/TepiSobek.vue";
 import VisualBarang from "../components/VisualBarang.vue";
 import { ambil } from "../lib/api.js";
 import { num, rp } from "../lib/format.js";
-import { useKategori } from "../composables/useKategori.js";
+import { useKategori, muatKategori } from "../composables/useKategori.js";
+import StatusKosong from "../components/StatusKosong.vue";
 
 const { data: kategori } = useKategori();
 
@@ -23,13 +24,25 @@ const slide = ref(0);
 const tabAktif = ref("");
 const contoh = ref({}); // kode kategori -> detail barang (kartu contoh)
 const memuatContoh = ref(false);
+const memuatBeranda = ref(true);
+const galatJual = ref(false);
+const galatGratis = ref(false);
+const galatDampak = ref(false);
+const galatContoh = ref(false);
 
-onMounted(async () => {
+async function muatBeranda() {
+  if (memuatBeranda.value && sudahMemuat) return;
+  sudahMemuat = true;
+  memuatBeranda.value = true;
+  muatKategori().catch(() => {});
   const [a, b, c] = await Promise.allSettled([
     ambil("/barang", { jenis: "jual", limit: 24, urut: "baru" }),
     ambil("/barang", { jenis: "gratis", limit: 12, urut: "baru" }),
     ambil("/dashboard/platform"),
   ]);
+  galatJual.value = a.status === "rejected";
+  galatGratis.value = b.status === "rejected";
+  galatDampak.value = c.status === "rejected";
   const jual = (a.value || []).filter((x) => x.status === "aktif");
   const beri = (b.value || []).filter((x) => x.status === "aktif");
   terbaru.value = jual.slice(0, 4);
@@ -40,17 +53,21 @@ onMounted(async () => {
   // Kartu contoh pertama: dari barang terbaru bila ada.
   const awal = terbaru.value[0] || gratis.value[0];
   if (awal) await pilihTab(awal.kategori);
-});
+  memuatBeranda.value = false;
+}
+let sudahMemuat = false;
+onMounted(muatBeranda);
 
 async function pilihTab(kode) {
   tabAktif.value = kode;
   if (contoh.value[kode]) return;
   memuatContoh.value = true;
+  galatContoh.value = false;
   try {
     const daftar = await ambil("/barang", { kategori: kode, limit: 1, urut: "baru" });
     if (daftar[0]) contoh.value = { ...contoh.value, [kode]: await ambil(`/barang/${daftar[0].id}`) };
   } catch {
-    /* kartu contoh bersifat tambahan */
+    galatContoh.value = true;
   } finally {
     memuatContoh.value = false;
   }
@@ -156,7 +173,8 @@ onUnmounted(() => {
           <p>{{ s.teks }}</p>
           <RouterLink class="btn-lead" :to="s.cta.to"><span class="ic-c"><Ikon :nama="s.cta.ikon" /></span>{{ s.cta.label }}</RouterLink>
         </div>
-        <div :key="`art-${slide}`" class="hero-art2 hero-slide-content">
+        <div :key="`art-${slide}`" class="hero-art2 hero-slide-content" :class="{ 'hero-art-empty': !s.item.length }">
+          <div v-if="!s.item.length" class="hero-fallback"><Ikon nama="bag" /><strong>Temukan barang layak pakai</strong><span>{{ memuatBeranda ? "Memuat pilihan barang…" : "Jelajahi katalog untuk menemukan pilihan lainnya." }}</span></div>
           <div v-if="s.jenis === 'kartu' && s.item[0]" class="hero-tag2">
             <HonestCard :barang="s.item[0]" ringkas>
               <template #visual><VisualBarang :barang="s.item[0]" /></template>
@@ -230,16 +248,21 @@ onUnmounted(() => {
         <div v-if="kartuContoh" class="kartu-3d" @pointermove="miring" @pointerleave="lurus">
           <div class="kartu-3d-in"><HonestCard :barang="kartuContoh" /></div>
         </div>
-        <p v-else-if="!memuatContoh" class="note-small">Belum ada barang untuk dijadikan contoh kartu.</p>
+        <p v-else-if="memuatBeranda || memuatContoh" role="status">Memuat contoh kartu…</p>
+        <StatusKosong v-else-if="galatContoh || galatJual || galatGratis" ikon="alert" judul="Contoh kartu belum dapat dimuat" pesan="Coba muat ulang data."><button class="btn btn-2" type="button" @click="tabAktif && galatContoh ? pilihTab(tabAktif) : muatBeranda()">Coba lagi</button></StatusKosong>
+        <p v-else class="note-small">Belum ada barang untuk dijadikan contoh kartu.</p>
       </div>
     </div>
   </section>
 
-  <section v-if="terbaru.length" class="section container">
+  <section class="section container">
     <JudulBagian sub="Baru masuk" judul="Barang " deskripsi="Preloved pilihan dari penjual terverifikasi.">
       <template #hl><span class="hl">terbaru</span></template>
     </JudulBagian>
-    <div class="catalog"><KartuBarang v-for="b in terbaru" :key="b.id" :barang="b" /></div>
+    <p v-if="memuatBeranda" role="status" class="loading">Memuat barang…</p>
+    <StatusKosong v-else-if="galatJual" ikon="alert" judul="Barang terbaru gagal dimuat" pesan="Periksa koneksi, lalu coba kembali."><button class="btn btn-2" type="button" @click="muatBeranda">Coba lagi</button></StatusKosong>
+    <StatusKosong v-else-if="!terbaru.length" judul="Belum ada barang jual" />
+    <div v-else class="catalog"><KartuBarang v-for="b in terbaru" :key="b.id" :barang="b" /></div>
     <p style="text-align: center; margin-top: 28px"><RouterLink class="btn-lead out" to="/jelajah"><span class="ic-c"><Ikon nama="arrow" /></span>Lihat semua barang</RouterLink></p>
   </section>
 
@@ -251,15 +274,20 @@ onUnmounted(() => {
         <p>Berikan barang secara gratis. Calon penerima mengajukan permintaan dengan alasan singkat, lalu Anda memilih siapa yang menerima.</p>
         <RouterLink class="btn-lead" to="/gratis"><span class="ic-c"><Ikon nama="gift" /></span>Lihat barang gratis</RouterLink>
       </div>
-      <div class="catalog"><KartuBarang v-for="b in gratis" :key="b.id" :barang="b" /></div>
+      <p v-if="memuatBeranda" role="status">Memuat barang gratis…</p>
+      <StatusKosong v-else-if="galatGratis" ikon="alert" judul="Barang gratis gagal dimuat"><button class="btn btn-2" type="button" @click="muatBeranda">Coba lagi</button></StatusKosong>
+      <p v-else-if="!gratis.length">Belum ada barang gratis yang tersedia.</p>
+      <div v-else class="catalog"><KartuBarang v-for="b in gratis" :key="b.id" :barang="b" /></div>
     </div>
   </section>
 
-  <section v-if="platform" class="section container">
+  <section class="section container">
     <JudulBagian sub="Impact Dashboard" judul="Yang sudah dipakai " deskripsi="Angka seluruh platform dari pesanan yang sudah selesai.">
       <template #hl><span class="hl">lagi</span> lewat LAGI.</template>
     </JudulBagian>
-    <div class="impact-strip">
+    <p v-if="memuatBeranda" role="status" class="loading">Memuat data dampak…</p>
+    <StatusKosong v-else-if="galatDampak || !platform" ikon="alert" judul="Data dampak gagal dimuat"><button class="btn btn-2" type="button" @click="muatBeranda">Coba lagi</button></StatusKosong>
+    <div v-else class="impact-strip">
       <div><b>{{ num(platform.ringkas.barangBerpindah) }}</b><small>barang berpindah tangan</small></div>
       <div><b>{{ num(platform.ringkas.digratiskan) }}</b><small>diberikan gratis</small></div>
       <div><b>{{ num(platform.dampak.beratKg, 1) }} kg</b><small>limbah dihindari (estimasi)</small></div>

@@ -5,7 +5,7 @@ import GaleriStrip from "./GaleriStrip.vue";
 import TepiSobek from "./TepiSobek.vue";
 import Ikon from "./Ikon.vue";
 import { KONTAK, TAHUN } from "../lib/situs.js";
-import { sesi } from "../lib/session.js";
+import { sesi, adalahAdmin } from "../lib/session.js";
 import { useKategori } from "../composables/useKategori.js";
 
 const route = useRoute();
@@ -24,7 +24,7 @@ const keAtas = () => window.scrollTo({ top: 0, behavior: "smooth" });
     <div class="container">
       <div class="foot-grid">
         <div>
-          <h2>Hubungi kami</h2>
+          <h2>{{ KONTAK.alamat || KONTAK.email || KONTAK.telepon ? "Hubungi kami" : "Tentang LAGI." }}</h2>
           <p v-if="KONTAK.alamat">{{ KONTAK.alamat }}</p>
           <p v-else>Tim LAGI. Marketplace preloved untuk barang yang layak dipakai lagi.</p>
           <p v-if="KONTAK.email" style="margin-top: 14px"><Ikon nama="pin" />{{ KONTAK.email }}</p>
@@ -44,7 +44,10 @@ const keAtas = () => window.scrollTo({ top: 0, behavior: "smooth" });
         </div>
         <div>
           <h2>Akun</h2>
-          <template v-if="sesi.pengguna">
+          <template v-if="adalahAdmin()">
+            <RouterLink to="/admin">Panel admin</RouterLink>
+          </template>
+          <template v-else-if="sesi.pengguna">
             <RouterLink to="/pesanan">Pesanan</RouterLink>
             <RouterLink to="/dashboard">Dashboard</RouterLink>
           </template>

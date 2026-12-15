@@ -8,11 +8,17 @@ const router = useRouter();
 const f = reactive({ email: "", kataSandi: "" });
 const galat = ref("");
 const proses = ref(false);
+const lihatSandi = ref(false);
+const emailValid = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) && v.trim().length <= 254;
 
 async function kirimForm() {
   galat.value = "";
   if (!f.email.trim() || !f.kataSandi) {
     galat.value = "Email dan kata sandi wajib diisi.";
+    return;
+  }
+  if (!emailValid(f.email)) {
+    galat.value = "Format email tidak valid.";
     return;
   }
   proses.value = true;
@@ -35,7 +41,7 @@ async function kirimForm() {
         <div><p class="eyebrow">Masuk</p><h1 style="font-size: 2rem; margin-top: 8px">Selamat datang kembali</h1></div>
         <form novalidate style="display: grid; gap: 14px" @submit.prevent="kirimForm">
           <div class="field"><label for="m-email">Email</label><input id="m-email" v-model="f.email" type="email" autocomplete="email" required /></div>
-          <div class="field"><label for="m-sandi">Kata sandi</label><input id="m-sandi" v-model="f.kataSandi" type="password" autocomplete="current-password" required /></div>
+          <div class="field"><label for="m-sandi">Kata sandi</label><div class="sandi-field"><input id="m-sandi" v-model="f.kataSandi" :type="lihatSandi ? 'text' : 'password'" autocomplete="current-password" required /><button type="button" class="sandi-toggle" :aria-pressed="lihatSandi" @click="lihatSandi = !lihatSandi">{{ lihatSandi ? "Sembunyikan" : "Lihat" }}</button></div></div>
           <p v-if="galat" role="alert" style="color: var(--bad); font-weight: 600">{{ galat }}</p>
           <button class="btn btn-wide" type="submit" :disabled="proses">{{ proses ? "Memproses…" : "Masuk" }}</button>
         </form>
@@ -44,3 +50,9 @@ async function kirimForm() {
     </div>
   </div>
 </template>
+
+<style scoped>
+.sandi-field { display: flex; gap: 6px; align-items: center; }
+.sandi-field input { min-width: 0; flex: 1; }
+.sandi-toggle { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--brand); background: var(--surface); font: inherit; font-size: .82rem; cursor: pointer; }
+</style>

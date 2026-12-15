@@ -794,3 +794,25 @@ html.lenis, html.lenis body { height: auto; }
 .kartu-3d.aktif .kartu-3d-in::after { opacity: .9; }
 @keyframes kartu-melayang { 0%, 100% { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(0); } 50% { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .kartu-3d-in { animation: none; transition: none; } }
+
+/* LAGI: penyempurnaan beranda dan navigasi */
+.cari-label { display: none; }
+.hero-fallback { position: relative; display: grid; gap: 10px; padding: 24px; align-content: center; min-height: 160px; color: var(--ink); background: var(--surface); border-radius: 14px; }
+.hero-fallback .ic { width: 32px; height: 32px; }
+.hero-art2.hero-art-empty { aspect-ratio: auto; }
+.hero-art-empty::before { display: none; }
+@media (min-width: 901px) {
+  .hero2 > .container { width: min(1120px, calc(100% - 152px)); }
+  .hero-arrow { width: 44px; height: 44px; margin-top: -22px; }
+}
+@media (max-width: 1100px) {
+  .menu.open { max-height: calc(100dvh - 80px); overflow-y: auto; }
+  .menu .cari-btn { width: auto; display: flex; gap: 10px; justify-content: flex-start; padding: 10px 14px; }
+  .cari-label { display: inline; }
+}
+@media (max-width: 640px) {
+  .hero-leaf { display: none; }
+  .hero2 h1 { font-size: clamp(2.5rem, 10vw, 4rem); }
+  .hero2 .hero-copy p { margin: 14px 0 20px; }
+  .hero-stage:has(.hero-art-empty) { padding-bottom: 170px; }
+}

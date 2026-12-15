@@ -31,10 +31,10 @@ async function logout() {
 
 <template>
   <a class="lewati" href="#konten">Lewati ke konten</a>
-  <header class="site-header" :class="{ over: melayang, stuck: menempel }">
+  <header class="site-header" :class="{ over: melayang, stuck: menempel || terbuka }">
     <div class="container header-in">
       <RouterLink class="brand" to="/" aria-label="LAGI. kembali ke beranda"><span class="brand-name">Lagi<i>.</i></span></RouterLink>
-      <button class="icon-btn menu-btn" type="button" :aria-expanded="terbuka" aria-controls="menu-utama" aria-label="Buka menu" @click="terbuka = !terbuka">
+      <button class="icon-btn menu-btn" type="button" :aria-expanded="terbuka" aria-controls="menu-utama"  :aria-label="terbuka ? 'Tutup menu' : 'Buka menu'" @click="terbuka = !terbuka">
         <Ikon :nama="terbuka ? 'x' : 'menu'" />
       </button>
       <nav id="menu-utama" class="menu" :class="{ open: terbuka }" aria-label="Navigasi utama">
@@ -50,7 +50,7 @@ async function logout() {
         <RouterLink v-if="adalahAdmin()" class="nav" to="/admin">Admin</RouterLink>
         <RouterLink v-if="sesi.pengguna && !adalahAdmin()" class="nav" to="/pesanan">Pesanan</RouterLink>
         <RouterLink class="nav" :to="sesi.pengguna && !adalahAdmin() ? '/dashboard' : '/dampak'">Impact</RouterLink>
-        <RouterLink class="icon-btn cari-btn" to="/jelajah" aria-label="Cari barang"><Ikon nama="search" /></RouterLink>
+        <RouterLink class="icon-btn cari-btn" to="/jelajah" aria-label="Cari barang"><Ikon nama="search" /><span class="cari-label">Cari barang</span></RouterLink>
         <template v-if="sesi.pengguna">
           <span class="chip-akun">
             <span class="av" aria-hidden="true">{{ inisial(sesi.pengguna.namaLengkap) }}</span>
