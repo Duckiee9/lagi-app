@@ -1,5 +1,5 @@
-// Data profil tim. Ganti nama, NIM, foto, dan jobdesk di sini. Foto ditaruh di frontend/public/tim/.
-const FOTO_SEMENTARA = "/tim/ilham.jpg";
+// Data profil tim LAGI.
+// Foto anggota disimpan di frontend/public/tim/.
 
 export const TIM = [
   {
@@ -7,7 +7,7 @@ export const TIM = [
     nama: "Ilham",
     nim: "",
     peran: "Project Lead & Full-Stack Developer",
-    foto: FOTO_SEMENTARA,
+    foto: "/tim/ilham.jpg",
     ringkas: "Merancang arsitektur LAGI. dan memastikan frontend, backend, dan database berjalan sebagai satu sistem.",
     jobdesk: [
       "Merancang arsitektur aplikasi (Vue 3, Express, PostgreSQL)",
@@ -18,10 +18,10 @@ export const TIM = [
   },
   {
     id: "backend",
-    nama: "Anggota 2",
-    nim: "",
+    nama: "Halnofikri Adreal",
+    nim: "23367026",
     peran: "Backend & Database Engineer",
-    foto: FOTO_SEMENTARA,
+    foto: "/tim/halnofikri.png",
     ringkas: "Menyusun skema database dan aturan transaksi supaya data pesanan selalu konsisten.",
     jobdesk: [
       "Merancang tabel, relasi, dan constraint PostgreSQL",
@@ -32,10 +32,10 @@ export const TIM = [
   },
   {
     id: "frontend",
-    nama: "Anggota 3",
-    nim: "",
+    nama: "Putri Imanuela",
+    nim: "23367041",
     peran: "Frontend & UI/UX Designer",
-    foto: FOTO_SEMENTARA,
+    foto: "/tim/imanuela.jpg",
     ringkas: "Merancang tampilan yang terang, jelas, dan nyaman dipakai di ponsel maupun komputer.",
     jobdesk: [
       "Membuat desain halaman dan komponen antarmuka",
@@ -46,10 +46,10 @@ export const TIM = [
   },
   {
     id: "dampak",
-    nama: "Anggota 4",
-    nim: "",
+    nama: "Rahadadul Aisy",
+    nim: "23367043",
     peran: "Product & Data Visualization",
-    foto: FOTO_SEMENTARA,
+    foto: "/tim/aisy.jpeg",
     ringkas: "Menghitung dan menampilkan dampak lingkungan dari barang yang berpindah tangan.",
     jobdesk: [
       "Menyusun rumus dan sumber data dampak (limbah dan CO₂e)",
@@ -60,10 +60,10 @@ export const TIM = [
   },
   {
     id: "qa",
-    nama: "Anggota 5",
-    nim: "",
+    nama: "Atqiya Hanina Rahma",
+    nim: "23367007",
     peran: "Quality Assurance & Documentation",
-    foto: FOTO_SEMENTARA,
+    foto: "/tim/atqiya.jpeg",
     ringkas: "Menguji alur dari awal sampai akhir dan menyusun dokumentasi proyek.",
     jobdesk: [
       "Menguji alur beli, jual, dan gratis dari ujung ke ujung",
