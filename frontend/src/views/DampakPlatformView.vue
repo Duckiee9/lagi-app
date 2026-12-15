@@ -20,11 +20,11 @@ jalankan();
     <div class="page-head">
       <div>
         <p class="eyebrow"><Ikon nama="chart" />Impact Dashboard</p>
-        <h1 style="font-size: clamp(2rem, 4vw, 3rem); margin-top: 8px">Dampak seluruh LAGI.</h1>
-        <p class="muted">Barang yang sudah dipakai lagi lewat platform, dihitung dari pesanan yang selesai.</p>
+        <h1 style="font-size: clamp(2rem, 4vw, 3rem); margin-top: 8px">Dampak LAGI</h1>
+        <p class="muted">Lihat kontribusi penggunaan kembali barang melalui pesanan yang telah selesai di LAGI.</p>
       </div>
-      <RouterLink v-if="sesi.pengguna" class="btn btn-2 btn-sm" to="/dashboard">Lihat dashboard akun saya</RouterLink>
-      <RouterLink v-else class="btn btn-2 btn-sm" to="/masuk">Masuk untuk melihat akun Anda</RouterLink>
+      <RouterLink v-if="sesi.pengguna" class="btn btn-2 btn-sm" to="/dashboard">Lihat dampak akun saya</RouterLink>
+      <RouterLink v-else class="btn btn-2 btn-sm" to="/masuk">Masuk untuk melihat dampak Anda</RouterLink>
     </div>
     <StatusMuat :memuat="memuat" :galat="galat" @ulang="jalankan">
       <PanelDampak v-if="data" :data="data" />
